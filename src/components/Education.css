@@ -1,0 +1,162 @@
+.edu-timeline {
+  position: relative;
+  padding-left: 2.75rem;
+}
+
+.edu-timeline::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--accent-lime), rgba(212, 215, 223, 0.35), rgba(212, 215, 223, 0.1));
+  border-radius: 2px;
+}
+
+.edu-card {
+  position: relative;
+  padding: clamp(1.5rem, 3.2vw, 2.35rem);
+  overflow: visible;
+}
+
+.edu-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(191, 255, 0, 0.4), rgba(212, 215, 223, 0.14), rgba(191, 255, 0, 0.22));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.edu-card:hover::before {
+  opacity: 1;
+}
+
+.edu-timeline-node {
+  position: absolute;
+  left: -2.75rem;
+  top: 2rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(17, 19, 25, 0.95);
+  border: 1px solid rgba(191, 255, 0, 0.55);
+  color: var(--accent-lime);
+  box-shadow: 0 0 24px -4px rgba(191, 255, 0, 0.35);
+}
+
+.edu-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.edu-badge {
+  display: inline-block;
+  padding: 0.32rem 0.8rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--accent-lime);
+  background: rgba(191, 255, 0, 0.1);
+  border: 1px solid rgba(191, 255, 0, 0.32);
+  margin-bottom: 0.8rem;
+}
+
+.edu-degree {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.edu-institution {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.edu-institution svg {
+  color: var(--accent-lime);
+  flex-shrink: 0;
+}
+
+.edu-meta-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: flex-end;
+}
+
+.edu-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: rgba(14, 16, 21, 0.9);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.edu-meta-item--cgpa {
+  border-color: rgba(191, 255, 0, 0.32);
+  color: var(--accent-lime);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.edu-highlights {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(212, 215, 223, 0.1);
+}
+
+.edu-highlight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.edu-highlight-icon {
+  color: var(--accent-lime);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+@media (max-width: 768px) {
+  .edu-timeline {
+    padding-left: 0;
+  }
+
+  .edu-timeline::before,
+  .edu-timeline-node {
+    display: none;
+  }
+
+  .edu-meta-box {
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,179 @@
+.ev3-hud-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #111319 0%, #050507 100%);
+  border: 1px solid rgba(212, 215, 223, 0.24);
+  box-shadow:
+    inset 0 0 32px rgba(0, 0, 0, 0.85),
+    0 0 28px -12px rgba(191, 255, 0, 0.28);
+}
+
+.ev3-video-element {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #060709;
+}
+
+/* Corner HUD Reticles */
+.ev3-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ev3-corner--tl {
+  top: 8px;
+  left: 8px;
+  border-top: 2px solid var(--accent-lime);
+  border-left: 2px solid var(--accent-lime);
+}
+
+.ev3-corner--tr {
+  top: 8px;
+  right: 8px;
+  border-top: 2px solid var(--accent-lime);
+  border-right: 2px solid var(--accent-lime);
+}
+
+.ev3-corner--bl {
+  bottom: 8px;
+  left: 8px;
+  border-bottom: 2px solid var(--accent-lime);
+  border-left: 2px solid var(--accent-lime);
+}
+
+.ev3-corner--br {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 2px solid var(--accent-lime);
+  border-right: 2px solid var(--accent-lime);
+}
+
+/* Subtle Animated Scanning Line */
+.ev3-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(191, 255, 0, 0.45) 50%, transparent 100%);
+  box-shadow: 0 0 12px rgba(191, 255, 0, 0.35);
+  opacity: 0.22;
+  animation: ev3Scan 4.5s linear infinite;
+}
+
+@keyframes ev3Scan {
+  0% {
+    top: 4%;
+  }
+  50% {
+    top: 94%;
+  }
+  100% {
+    top: 4%;
+  }
+}
+
+/* Top & Bottom HUD Strips */
+.ev3-hud-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.ev3-hud-bar--top {
+  top: 12px;
+}
+
+.ev3-hud-bar--bottom {
+  bottom: 12px;
+}
+
+.ev3-hud-badge,
+.ev3-hud-meta,
+.ev3-hud-runtime {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.26rem 0.58rem;
+  border-radius: 6px;
+  background: rgba(7, 7, 9, 0.78);
+  border: 1px solid rgba(212, 215, 223, 0.18);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.ev3-hud-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ev3-hud-dot.is-live {
+  background: var(--accent-lime);
+  box-shadow: 0 0 8px var(--accent-lime);
+}
+
+.ev3-hud-meta svg {
+  color: var(--accent-lime);
+}
+
+.ev3-hud-runtime {
+  color: var(--accent-lime);
+  border-color: rgba(191, 255, 0, 0.3);
+}
+
+.ev3-control-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(7, 7, 9, 0.85);
+  border: 1px solid rgba(191, 255, 0, 0.45);
+  color: var(--accent-lime);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ev3-control-btn:hover {
+  background: rgba(191, 255, 0, 0.16);
+}
+
+.ev3-control-btn:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 640px) {
+  .ev3-hud-frame {
+    min-height: 240px;
+  }
+
+  .ev3-hud-meta {
+    display: none;
+  }
+}

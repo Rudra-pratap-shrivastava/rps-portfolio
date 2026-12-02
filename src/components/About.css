@@ -1,0 +1,474 @@
+/* =========================================================
+   ABOUT SECTION — "ENTER MY WORLD" SCOPED IDENTITY
+   Strictly scoped to .about-section (does not alter :root)
+   ========================================================= */
+.about-section {
+  --about-bg: #080f20;
+  --about-depth: #172c49;
+  --about-ocean: #477b9e;
+  --about-cyan: #75d9dc;
+  --about-violet: #a89bea;
+  --about-mist: #e7edf5;
+
+  position: relative;
+  background-color: var(--about-bg);
+  color: var(--about-mist);
+  padding-block: clamp(6rem, 10vw, 9.5rem);
+  /* overflow-x: clip preserves position: sticky for the 3D universe */
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+/* Override section-eyebrow accent inside About without touching global :root */
+.about-section .section-eyebrow {
+  color: var(--about-cyan);
+}
+
+.about-section .section-eyebrow-line {
+  background: linear-gradient(90deg, var(--about-cyan), var(--about-violet));
+}
+
+.about-section :focus-visible {
+  outline: 2px solid var(--about-cyan);
+  outline-offset: 3px;
+}
+
+/* Feathered Boundary Transitions: Hero (#070709) <-> About (#080F20) <-> Education (#070709) */
+.about-transition-top,
+.about-transition-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(7rem, 12vw, 11rem);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.about-transition-top {
+  top: 0;
+  background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(8, 15, 32, 0.72) 58%, transparent 100%);
+}
+
+.about-transition-bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--bg-primary) 0%, rgba(8, 15, 32, 0.78) 55%, transparent 100%);
+}
+
+/* Sticky Full-Viewport 3D Universe Layer */
+.about-universe-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.about-webgl-wrap,
+.about-webgl-canvas,
+.about-css-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.about-universe-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 75% 32%, rgba(117, 217, 220, 0.08) 0%, transparent 48%),
+    radial-gradient(circle at 22% 70%, rgba(168, 155, 234, 0.08) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(8, 15, 32, 0.25) 0%, rgba(8, 15, 32, 0.55) 55%, rgba(8, 15, 32, 0.45) 100%);
+  pointer-events: none;
+}
+
+/* Designed CSS Atmospheric Fallback when WebGL is unavailable */
+.about-css-fallback {
+  background: radial-gradient(ellipse 85% 75% at 55% 40%, #172c49 0%, #080f20 70%);
+}
+
+.about-css-fallback__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(75px);
+}
+
+.about-css-fallback__orb--cyan {
+  width: min(50vw, 480px);
+  height: min(50vw, 480px);
+  top: 12%;
+  right: 10%;
+  background: radial-gradient(circle, rgba(117, 217, 220, 0.2) 0%, transparent 70%);
+}
+
+.about-css-fallback__orb--violet {
+  width: min(45vw, 440px);
+  height: min(45vw, 440px);
+  bottom: 14%;
+  left: 8%;
+  background: radial-gradient(circle, rgba(168, 155, 234, 0.18) 0%, transparent 70%);
+}
+
+.about-css-fallback__grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(117, 217, 220, 0.14) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.28;
+}
+
+/* Foreground Storytelling Flow */
+.about-story-flow {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4.5rem, 8.5vw, 7.5rem);
+}
+
+.about-moment {
+  position: relative;
+}
+
+.about-chapter-tag {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--about-violet);
+  margin-bottom: 1.1rem;
+}
+
+/* Moment 01 — ENTER MY WORLD */
+.about-moment--enter {
+  padding-top: clamp(2rem, 5vw, 4rem);
+  max-width: 920px;
+}
+
+.about-enter-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.26em;
+  font-family: var(--font-display);
+  font-size: clamp(2.85rem, 7.2vw, 5.75rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  color: var(--about-mist);
+  margin-bottom: 1.5rem;
+}
+
+.about-enter-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.about-enter-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.about-enter-word--cyan {
+  background: linear-gradient(135deg, var(--about-cyan) 0%, var(--about-violet) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.about-main-heading {
+  font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+  color: var(--about-mist);
+  margin-bottom: 0;
+}
+
+.about-text-accent {
+  background: linear-gradient(135deg, var(--about-mist) 0%, var(--about-cyan) 60%, var(--about-violet) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Scoped Translucent Deep-Navy Glass Panels */
+.about-panel {
+  position: relative;
+  padding: clamp(1.6rem, 3.2vw, 2.4rem);
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    145deg,
+    rgba(23, 44, 73, 0.44) 0%,
+    rgba(8, 15, 32, 0.78) 100%
+  );
+  border: 1px solid rgba(117, 217, 220, 0.2);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 28px 64px -26px rgba(3, 8, 22, 0.92),
+    inset 0 1px 0 rgba(231, 237, 245, 0.08);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--ease-out-expo);
+}
+
+.about-panel:hover {
+  border-color: rgba(117, 217, 220, 0.48);
+  box-shadow:
+    0 32px 70px -24px rgba(3, 8, 22, 0.96),
+    0 0 36px -14px rgba(117, 217, 220, 0.25);
+}
+
+/* Moment 02 — A LITTLE ABOUT ME */
+.about-moment--intro {
+  max-width: 860px;
+}
+
+.about-intro-aura {
+  position: absolute;
+  top: 20%;
+  left: -6%;
+  width: 340px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(117, 217, 220, 0.14), rgba(168, 155, 234, 0.06) 50%, transparent 72%);
+  filter: blur(55px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.about-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+}
+
+.about-card__header h3 {
+  font-family: var(--font-heading);
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--about-mist);
+}
+
+.about-card__icon {
+  color: var(--about-cyan);
+  flex-shrink: 0;
+}
+
+.about-card__icon--violet {
+  color: var(--about-violet);
+}
+
+.about-card__icon--cyan {
+  color: var(--about-cyan);
+}
+
+.about-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  color: rgba(231, 237, 245, 0.9);
+  font-size: clamp(0.98rem, 1.15vw, 1.05rem);
+  line-height: 1.82;
+}
+
+.about-kw {
+  font-weight: 500;
+}
+
+.about-kw--cyan {
+  color: var(--about-cyan);
+}
+
+.about-kw--violet {
+  color: var(--about-violet);
+}
+
+/* Moment 03 — WHAT DRIVES ME */
+.about-drives-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+  align-items: start;
+}
+
+.about-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.about-timeline::before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 12px;
+  bottom: 12px;
+  width: 1.5px;
+  background: linear-gradient(180deg, var(--about-cyan), var(--about-violet), rgba(71, 123, 158, 0.2));
+  opacity: 0.65;
+}
+
+.about-step-card {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.about-step-marker {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 15, 32, 0.92);
+  border: 1px solid rgba(117, 217, 220, 0.45);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--about-cyan);
+}
+
+.about-step-body {
+  padding: 0.15rem 0;
+}
+
+.about-step-phase {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--about-violet);
+  margin-bottom: 0.22rem;
+}
+
+.about-step-title {
+  font-family: var(--font-heading);
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--about-mist);
+  margin-bottom: 0.28rem;
+}
+
+.about-step-detail {
+  font-size: 0.9rem;
+  color: rgba(231, 237, 245, 0.72);
+  line-height: 1.64;
+}
+
+.about-interests__title {
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--about-mist);
+  margin-bottom: 1.1rem;
+}
+
+.about-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.about-pill {
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--about-mist);
+  background: rgba(117, 217, 220, 0.12);
+  border: 1px solid rgba(117, 217, 220, 0.38);
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
+}
+
+.about-pill:hover {
+  border-color: var(--about-cyan);
+  background: rgba(117, 217, 220, 0.2);
+  transform: translateY(-2px);
+}
+
+.about-pill--subtle {
+  background: rgba(23, 44, 73, 0.52);
+  border-color: rgba(168, 155, 234, 0.34);
+  color: var(--about-mist);
+}
+
+.about-pill--subtle:hover {
+  border-color: var(--about-violet);
+  background: rgba(168, 155, 234, 0.18);
+}
+
+/* Moment 04 — STILL EXPLORING */
+.about-moment--exploring {
+  padding-bottom: clamp(1.5rem, 4vw, 3rem);
+}
+
+.about-exploring-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.about-goals-card {
+  flex: 1 1 560px;
+}
+
+.about-exit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: var(--radius-full);
+  background: rgba(23, 44, 73, 0.6);
+  border: 1px solid rgba(117, 217, 220, 0.38);
+  color: var(--about-cyan);
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s var(--ease-out-expo),
+    box-shadow 0.25s ease;
+}
+
+.about-exit-link:hover {
+  border-color: var(--about-cyan);
+  background: rgba(117, 217, 220, 0.14);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -10px rgba(117, 217, 220, 0.35);
+}
+
+@media (max-width: 960px) {
+  .about-drives-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .about-story-flow {
+    gap: 3.5rem;
+  }
+
+  .about-exploring-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .about-goals-card {
+    flex: none;
+  }
+
+  .about-exit-link {
+    justify-content: center;
+  }
+}

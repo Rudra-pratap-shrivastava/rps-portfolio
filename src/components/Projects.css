@@ -1,0 +1,521 @@
+/* =========================================================
+   FEATURED PROJECTS — CURATED DIGITAL EXHIBITION
+   Scoped strictly to .projects-section
+   ========================================================= */
+.projects-section {
+  position: relative;
+  overflow-x: clip;
+  background: linear-gradient(
+    180deg,
+    var(--bg-primary) 0%,
+    #090a0d 22%,
+    #090a0d 82%,
+    var(--bg-primary) 100%
+  );
+}
+
+.projects-ambient-band {
+  position: absolute;
+  top: 18%;
+  left: -10%;
+  right: -10%;
+  height: 460px;
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 50%,
+    rgba(191, 255, 0, 0.045) 0%,
+    rgba(212, 215, 223, 0.025) 45%,
+    transparent 75%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Section Introduction */
+.projects-intro {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin-bottom: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+.projects-intro__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.projects-intro__top .section-eyebrow {
+  margin-bottom: 0;
+}
+
+.projects-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.projects-count__num {
+  color: var(--accent-lime);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.projects-title {
+  font-size: clamp(2.4rem, 5vw, 4.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  margin-bottom: 1.1rem;
+}
+
+.projects-subtitle {
+  max-width: 640px;
+}
+
+/* Sticky Editorial Index Bar */
+.projects-index-bar {
+  position: sticky;
+  top: calc(var(--nav-height) + 8px);
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.55rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  border-radius: var(--radius-md);
+  background: rgba(11, 12, 16, 0.84);
+  border: 1px solid rgba(212, 215, 223, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.projects-index-pill {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.58rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease;
+}
+
+.projects-index-pill:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.projects-index-pill.is-active {
+  background: rgba(191, 255, 0, 0.09);
+  border-color: rgba(191, 255, 0, 0.42);
+  color: var(--text-primary);
+}
+
+.projects-index-pill__num {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-lime);
+  flex-shrink: 0;
+}
+
+.projects-index-pill__title {
+  font-size: 0.83rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Exhibition Stack */
+.projects-exhibition {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4.5rem, 8vw, 7.5rem);
+}
+
+.exhibit-item {
+  scroll-margin-top: calc(var(--nav-height) + 84px);
+}
+
+.exhibit-rule {
+  height: 1px;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(
+    90deg,
+    rgba(191, 255, 0, 0.55) 0%,
+    rgba(212, 215, 223, 0.18) 38%,
+    rgba(212, 215, 223, 0.05) 100%
+  );
+  margin-bottom: 1.5rem;
+}
+
+.exhibit-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: clamp(1.4rem, 3vw, 2.25rem);
+}
+
+.exhibit-index-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+}
+
+.exhibit-index {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  color: var(--accent-lime);
+  letter-spacing: -0.02em;
+}
+
+.exhibit-index-sep,
+.exhibit-index-total {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.exhibit-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.exhibit-category svg {
+  color: var(--accent-lime);
+}
+
+/* =========================================================
+   COMPOSITION 1: ASYMMETRIC EDITORIAL SPLIT (01)
+   ========================================================= */
+.exhibit-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: clamp(1.75rem, 4vw, 3.75rem);
+  align-items: center;
+}
+
+/* COMPOSITION 2: VIDEO-LED WIDESCREEN STAGE (02 - EV3 ROBOT) */
+.exhibit-item--cinema-media .exhibit-body {
+  grid-template-columns: 1fr;
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.exhibit-item--cinema-media .exhibit-info-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(2rem, 4vw, 4rem);
+  row-gap: 1.5rem;
+  align-items: start;
+}
+
+.exhibit-info-lead,
+.exhibit-info-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+/* COMPOSITION 3: SPLIT-REVERSE / BLUEPRINT TEMPLATE (03) */
+.exhibit-item--blueprint-minimal .exhibit-body,
+.exhibit-item--split-reverse .exhibit-body {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+}
+
+.exhibit-item--blueprint-minimal .exhibit-media-col,
+.exhibit-item--split-reverse .exhibit-media-col {
+  order: 2;
+}
+
+.exhibit-item--blueprint-minimal .exhibit-info-col,
+.exhibit-item--split-reverse .exhibit-info-col {
+  order: 1;
+}
+
+/* Media Container & Masking */
+.exhibit-media {
+  position: relative;
+}
+
+.exhibit-media__mask {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b0c10;
+  border: 1px solid rgba(212, 215, 223, 0.14);
+}
+
+.exhibit-media--blueprint-minimal .exhibit-media__mask {
+  border-style: dashed;
+  border-color: rgba(212, 215, 223, 0.24);
+}
+
+.exhibit-media--cinema-media .exhibit-media__mask {
+  border-color: rgba(191, 255, 0, 0.28);
+}
+
+.exhibit-media__img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: transform 0.65s var(--ease-out-expo);
+}
+
+.exhibit-item:hover .exhibit-media__img {
+  transform: scale(1.025);
+}
+
+.exhibit-media__video-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 540px;
+}
+
+.exhibit-media__fallback {
+  aspect-ratio: 16 / 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  background: #0d0e13;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.exhibit-media__fallback-index {
+  font-family: var(--font-mono);
+  color: var(--accent-lime);
+  font-size: 0.9rem;
+}
+
+.exhibit-media__caption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+/* Typography & Info Column */
+.exhibit-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.exhibit-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.7vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.exhibit-title-line {
+  display: inline-block;
+}
+
+.exhibit-description {
+  font-size: clamp(0.98rem, 1.15vw, 1.06rem);
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.exhibit-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.91rem;
+  color: var(--text-muted);
+  line-height: 1.62;
+}
+
+.exhibit-highlights li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+.exhibit-highlights li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+}
+
+/* Technology Metadata */
+.exhibit-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.exhibit-tech__item {
+  padding: 0.36rem 0.78rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  background: rgba(18, 20, 26, 0.9);
+  border: 1px solid rgba(212, 215, 223, 0.16);
+}
+
+/* Actions */
+.exhibit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding-top: 0.4rem;
+}
+
+.exhibit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.28rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-size: 0.87rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition:
+    transform 0.25s var(--ease-out-expo),
+    border-color 0.24s ease,
+    background-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.exhibit-btn:active {
+  transform: scale(0.97);
+}
+
+.exhibit-btn--primary {
+  background: var(--accent-lime);
+  color: #070709;
+}
+
+.exhibit-btn--primary:hover {
+  background: #d2ff4d;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -10px rgba(191, 255, 0, 0.55);
+}
+
+.exhibit-btn--secondary {
+  background: rgba(18, 20, 26, 0.88);
+  border-color: rgba(212, 215, 223, 0.22);
+  color: var(--text-primary);
+}
+
+.exhibit-btn--secondary:hover {
+  border-color: var(--accent-lime);
+  color: var(--accent-lime);
+  transform: translateY(-2px);
+}
+
+.exhibit-btn__arrow {
+  transition: transform 0.24s var(--ease-out-expo);
+}
+
+.exhibit-btn:hover .exhibit-btn__arrow {
+  transform: translate(2px, -2px);
+}
+
+.exhibit-btn__badge {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-full);
+  background: rgba(191, 255, 0, 0.14);
+  color: var(--accent-lime);
+}
+
+.exhibit-btn__badge--dark {
+  background: rgba(7, 7, 9, 0.16);
+  color: #070709;
+  font-weight: 700;
+}
+
+/* =========================================================
+   RESPONSIVE: TABLET & MOBILE
+   ========================================================= */
+@media (max-width: 980px) {
+  .exhibit-body,
+  .exhibit-item--blueprint-minimal .exhibit-body,
+  .exhibit-item--split-reverse .exhibit-body {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .exhibit-item--blueprint-minimal .exhibit-media-col,
+  .exhibit-item--split-reverse .exhibit-media-col,
+  .exhibit-item--blueprint-minimal .exhibit-info-col,
+  .exhibit-item--split-reverse .exhibit-info-col {
+    order: initial;
+  }
+
+  .exhibit-item--cinema-media .exhibit-info-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .projects-index-bar {
+    position: static;
+    gap: 0.45rem;
+  }
+
+  .projects-index-pill {
+    flex: 1 1 100%;
+  }
+
+  .exhibit-media__video-frame {
+    aspect-ratio: 16 / 10;
+    min-height: 260px;
+  }
+}
+
+@media (max-width: 540px) {
+  .exhibit-actions {
+    flex-direction: column;
+  }
+
+  .exhibit-btn {
+    width: 100%;
+  }
+}
