@@ -1,0 +1,52 @@
+.custom-cursor__dot,
+.custom-cursor__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 2500;
+  opacity: 0;
+  transition: opacity 0.2s ease, width 0.22s ease, height 0.22s ease, border-color 0.2s ease, background-color 0.2s ease;
+  will-change: transform;
+}
+
+.custom-cursor__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+  box-shadow: 0 0 12px rgba(191, 255, 0, 0.85);
+}
+
+.custom-cursor__ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(212, 215, 223, 0.45);
+  background: rgba(191, 255, 0, 0.03);
+}
+
+.custom-cursor__dot.is-visible,
+.custom-cursor__ring.is-visible {
+  opacity: 1;
+}
+
+.custom-cursor__ring.is-hovering {
+  width: 50px;
+  height: 50px;
+  border-color: var(--accent-lime);
+  background: rgba(191, 255, 0, 0.09);
+}
+
+.custom-cursor__dot.is-hovering {
+  opacity: 0.35;
+}
+
+.custom-cursor__ring.is-pressed {
+  width: 28px;
+  height: 28px;
+}
+
+[data-magnetic] {
+  transition: transform 0.28s var(--ease-out-expo), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
