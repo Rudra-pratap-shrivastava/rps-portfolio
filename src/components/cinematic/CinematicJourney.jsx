@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, FastForward, Github, Linkedin, Mail } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { usePortfolio } from '../../context/PortfolioContext';
 import WebGLErrorBoundary from '../WebGLErrorBoundary';
 import CinematicWorldCanvas from './CinematicWorldCanvas';
 import ProjectPanelsOverlay from './ProjectPanelsOverlay';
@@ -10,7 +11,6 @@ import {
   bellEnvelope,
   CINEMATIC_COPY,
   CINEMATIC_MILESTONES,
-  CINEMATIC_PROJECTS,
   clamp01,
   smoothstep,
 } from './cinematicConfig';
@@ -23,15 +23,22 @@ function CinematicFallbackAtmosphere() {
 }
 
 export default function CinematicJourney({ onSkipIntro, onNotify }) {
+  const { projects } = usePortfolio();
+  const projectsCountRef = useRef(projects.length);
+  projectsCountRef.current = projects.length;
+
   const stageRef = useRef(null);
   const progressRef = useRef(0);
   const renderTriggerRef = useRef(null);
+  const portalOverlayRef = useRef(null);
   const scrollTriggerRef = useRef(null);
   const panelsControllerRef = useRef(null);
 
   // Direct DOM refs for zero-re-render scroll scrubbing
   const layerRefs = useRef({});
+  const progressTrackRef = useRef(null);
   const progressBarRef = useRef(null);
+  const exitBlendRef = useRef(null);
 
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -44,8 +51,10 @@ export default function CinematicJourney({ onSkipIntro, onNotify }) {
   const applyLayerStyle = (key, opacity, translateY = 0) => {
     const el = layerRefs.current[key];
     if (!el) return;
+    const isVisible = opacity > 0.01;
     el.style.opacity = opacity.toFixed(3);
     el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`;
+    el.style.visibility = isVisible ? 'visible' : 'hidden';
     el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
   };
 
@@ -53,25 +62,33 @@ export default function CinematicJourney({ onSkipIntro, onNotify }) {
     (p) => {
       progressRef.current = p;
 
-      // Subtle bottom progress readout
+      // Subtle bottom progress readout (fades out cleanly before Ocean -> Hero seam)
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
       }
+      if (progressTrackRef.current) {
+        const trackOp = 1 - smoothstep(0.88, 0.95, p);
+        progressTrackRef.current.style.opacity = trackOp.toFixed(3);
+      }
+      if (exitBlendRef.current) {
+        const exitOp = smoothstep(0.86, 1.0, p);
+        exitBlendRef.current.style.opacity = exitOp.toFixed(3);
+      }
 
       // Scene 01 Opening Name + Motto + SCROLL cue
-      const opOpening = 1 - smoothstep(0.03, 0.085, p);
+      const opOpening = 1 - smoothstep(0.025, 0.08, p);
       applyLayerStyle('opening', opOpening, -p * 120);
 
       // Scene 01 -> 02 Dream / Origin reflection
-      const opDream = bellEnvelope(p, 0.085, 0.115, 0.145, 0.175);
+      const opDream = bellEnvelope(p, 0.08, 0.105, 0.135, 0.16);
       applyLayerStyle('dream', opDream, (1 - opDream) * 18);
 
       // Scene 02 Planet Curiosity reflection
-      const opCuriosity = bellEnvelope(p, 0.175, 0.205, 0.24, 0.27);
+      const opCuriosity = bellEnvelope(p, 0.16, 0.185, 0.21, 0.235);
       applyLayerStyle('curiosity', opCuriosity, (1 - opCuriosity) * 18);
 
-      // Scene 03 Energy Ring Connections reflection
-      const opConn = bellEnvelope(p, 0.275, 0.305, 0.34, 0.375);
+      // Scene 03 Single Black Hole Approach reflection
+      const opConn = bellEnvelope(p, 0.255, 0.285, 0.33, 0.36);
       applyLayerStyle('connections', opConn, (1 - opConn) * 18);
 
       // Scene 04 Asteroid Storytelling (3 sequential beats)
@@ -96,24 +113,25 @@ export default function CinematicJourney({ onSkipIntro, onNotify }) {
       const opPanels = bellEnvelope(p, panelsStart, panelsStart + 0.025, panelsEnd - 0.02, panelsEnd + 0.018);
       applyLayerStyle('panelsWrap', opPanels, 0);
 
-      if (panelsControllerRef.current && CINEMATIC_PROJECTS.length > 0) {
+      const totalProjects = projectsCountRef.current;
+      if (panelsControllerRef.current && totalProjects > 0) {
         const localP = clamp01((p - panelsStart) / (panelsEnd - panelsStart));
-        panelsControllerRef.current.updateScroll(localP);
+        panelsControllerRef.current.updateScroll(localP, opPanels > 0.08);
         const nextProj = Math.min(
-          CINEMATIC_PROJECTS.length - 1,
-          Math.round(localP * Math.max(0, CINEMATIC_PROJECTS.length - 1))
+          totalProjects - 1,
+          Math.round(localP * Math.max(0, totalProjects - 1))
         );
         setActiveProjectIdx((prev) => (prev !== nextProj ? nextProj : prev));
       }
 
       // Scene 06 Dusk Ocean Finale (Lead -> Bridge -> Contact)
-      const opFinale1 = bellEnvelope(p, 0.815, 0.84, 0.865, 0.89);
+      const opFinale1 = bellEnvelope(p, 0.805, 0.825, 0.845, 0.868);
       applyLayerStyle('finale1', opFinale1, (1 - opFinale1) * 18);
 
-      const opFinale2 = bellEnvelope(p, 0.885, 0.905, 0.925, 0.948);
+      const opFinale2 = bellEnvelope(p, 0.862, 0.88, 0.898, 0.918);
       applyLayerStyle('finale2', opFinale2, (1 - opFinale2) * 18);
 
-      const opFinaleContact = smoothstep(0.94, 0.965, p);
+      const opFinaleContact = smoothstep(0.912, 0.94, p);
       applyLayerStyle('finaleContact', opFinaleContact, (1 - opFinaleContact) * 20);
 
       if (renderTriggerRef.current) {
@@ -152,7 +170,7 @@ export default function CinematicJourney({ onSkipIntro, onNotify }) {
     const st = scrollTriggerRef.current;
     if (!st) return;
     const { SCENE_05_PANELS_START, SCENE_05_PANELS_END } = CINEMATIC_MILESTONES;
-    const spread = Math.max(1, CINEMATIC_PROJECTS.length - 1);
+    const spread = Math.max(1, projectsCountRef.current - 1);
     const localP = targetIdx / spread;
     const targetProgress =
       SCENE_05_PANELS_START + localP * (SCENE_05_PANELS_END - SCENE_05_PANELS_START);
@@ -198,10 +216,25 @@ export default function CinematicJourney({ onSkipIntro, onNotify }) {
             <CinematicWorldCanvas
               progressRef={progressRef}
               renderTriggerRef={renderTriggerRef}
+              portalOverlayRef={portalOverlayRef}
               onWebglFallback={() => setWebglFailed(true)}
             />
           )}
         </WebGLErrorBoundary>
+
+        {/* Controlled Cyan-White Portal Refraction Burst (max opacity <= 0.42) */}
+        <div
+          ref={portalOverlayRef}
+          className="cinematic-portal-refraction"
+          aria-hidden="true"
+        />
+
+        {/* Smooth Atmospheric Ocean -> Hero Transition Veil */}
+        <div
+          ref={exitBlendRef}
+          className="cinematic-stage__exit-blend"
+          aria-hidden="true"
+        />
 
         {/* Functional Skip Intro Control */}
         <button
@@ -215,7 +248,7 @@ export default function CinematicJourney({ onSkipIntro, onNotify }) {
         </button>
 
         {/* Minimal Sequence Progress Line */}
-        <div className="cinematic-progress-track" aria-hidden="true">
+        <div ref={progressTrackRef} className="cinematic-progress-track" aria-hidden="true">
           <div ref={progressBarRef} className="cinematic-progress-fill" />
         </div>
 

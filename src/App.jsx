@@ -16,6 +16,9 @@ import Skills from './components/Skills';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import { PortfolioProvider } from './context/PortfolioContext';
+import AdminAuthModal from './components/admin/AdminAuthModal';
+import AdminDashboardModal from './components/admin/AdminDashboardModal';
 import './App.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -87,66 +90,71 @@ export default function App() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="app-shell">
-        <a href="#main-content" className="skip-link">
-          Skip to main content
-        </a>
+    <PortfolioProvider>
+      <MotionConfig reducedMotion="user">
+        <div className="app-shell">
+          <a href="#main-content" className="skip-link">
+            Skip to main content
+          </a>
 
-        <Preloader isVisible={isLoading} onComplete={handlePreloaderComplete} />
-        <ScrollProgress />
-        <CustomCursor />
+          <Preloader isVisible={isLoading} onComplete={handlePreloaderComplete} />
+          <ScrollProgress />
+          <CustomCursor />
 
-        <div className="ambient-grid" aria-hidden="true" />
-        <div className="studio-grain" aria-hidden="true" />
+          <div className="ambient-grid" aria-hidden="true" />
+          <div className="studio-grain" aria-hidden="true" />
 
-        <Navbar />
+          <Navbar />
 
-        <main id="main-content" className="app-main">
-          {showIntro && (
-            <CinematicJourney onSkipIntro={handleSkipIntro} onNotify={showToast} />
-          )}
-          <Hero ready={!isLoading} onNotify={showToast} />
-          <div className="section-divider" aria-hidden="true" />
-          <About />
-          <div className="section-divider" aria-hidden="true" />
-          <Education />
-          <div className="section-divider" aria-hidden="true" />
-          <Skills />
-          <div className="section-divider" aria-hidden="true" />
-          <Projects onNotify={showToast} />
-          <div className="section-divider" aria-hidden="true" />
-          <Contact onNotify={showToast} />
-        </main>
+          <main id="main-content" className="app-main">
+            {showIntro && (
+              <CinematicJourney onSkipIntro={handleSkipIntro} onNotify={showToast} />
+            )}
+            <Hero ready={!isLoading} onNotify={showToast} />
+            <div className="section-divider" aria-hidden="true" />
+            <About />
+            <div className="section-divider" aria-hidden="true" />
+            <Education />
+            <div className="section-divider" aria-hidden="true" />
+            <Skills />
+            <div className="section-divider" aria-hidden="true" />
+            <Projects onNotify={showToast} />
+            <div className="section-divider" aria-hidden="true" />
+            <Contact onNotify={showToast} />
+          </main>
 
-        <Footer onNotify={showToast} />
+          <Footer onNotify={showToast} />
 
-        {/* Interactive feedback toast for placeholder links & frontend form */}
-        <AnimatePresence>
-          {toastMessage && (
-            <motion.div
-              className="portfolio-toast"
-              role="status"
-              aria-live="polite"
-              initial={{ opacity: 0, y: 18, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.96 }}
-              transition={{ duration: 0.22 }}
-            >
-              <Info size={18} className="portfolio-toast__icon" aria-hidden="true" />
-              <span>{toastMessage}</span>
-              <button
-                type="button"
-                onClick={dismissToast}
-                className="portfolio-toast__close"
-                aria-label="Dismiss notification"
+          <AdminAuthModal />
+          <AdminDashboardModal onNotify={showToast} />
+
+          {/* Interactive feedback toast for placeholder links & frontend form */}
+          <AnimatePresence>
+            {toastMessage && (
+              <motion.div
+                className="portfolio-toast"
+                role="status"
+                aria-live="polite"
+                initial={{ opacity: 0, y: 18, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.96 }}
+                transition={{ duration: 0.22 }}
               >
-                <X size={16} />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </MotionConfig>
+                <Info size={18} className="portfolio-toast__icon" aria-hidden="true" />
+                <span>{toastMessage}</span>
+                <button
+                  type="button"
+                  onClick={dismissToast}
+                  className="portfolio-toast__close"
+                  aria-label="Dismiss notification"
+                >
+                  <X size={16} />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </MotionConfig>
+    </PortfolioProvider>
   );
 }

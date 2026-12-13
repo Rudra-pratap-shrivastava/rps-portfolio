@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { bellEnvelope, smoothstep } from './cinematicConfig';
+import { bellEnvelope, clamp01, smoothstep } from './cinematicConfig';
 import {
   buildAsteroidField,
-  buildEnergyRingAndWarp,
+  buildBlackHoleSystem,
+  buildDeepCosmicUniverse,
   buildOceanHorizon,
   buildRockyLandscape,
   buildSpacePlanet,
@@ -12,10 +13,18 @@ import {
 } from './scenes/worldBuilders';
 
 /**
- * Single continuous Three.js WebGL stage rendering all 6 cinematic worlds
- * driven directly by normalized master scroll progress (progressRef.current).
+ * Single continuous Three.js WebGL stage rendering all cosmic scenes
+ * synchronized to normalized master scroll progress (progressRef.current).
+ * - Guaranteed single primary Black Hole (zero planet/hole overlap)
+ * - 3-layer deterministic starfield + subtle nebulae + velocity-stretched portal trails
+ * - ACESFilmicToneMapping + dynamic exposure balancing
  */
-export default function CinematicWorldCanvas({ progressRef, renderTriggerRef, onWebglFallback }) {
+export default function CinematicWorldCanvas({
+  progressRef,
+  renderTriggerRef,
+  portalOverlayRef,
+  onWebglFallback,
+}) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const fallbackRef = useRef(onWebglFallback);
@@ -41,48 +50,57 @@ export default function CinematicWorldCanvas({ progressRef, renderTriggerRef, on
       return undefined;
     }
 
-    const isMobile = window.innerWidth < 768;
+    const vw = window.innerWidth;
+    const isMobile = vw < 768;
+    const isTablet = vw >= 768 && vw < 1024;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.6);
+
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(container.clientWidth, Math.max(container.clientHeight, 1), false);
-    renderer.setClearColor(0x030407, 1);
+    renderer.setClearColor(0x02040a, 1);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
 
     const scene = new THREE.Scene();
-    const fog = new THREE.FogExp2(0x05070c, 0.028);
+    const fog = new THREE.FogExp2(0x02040a, 0.02);
     scene.fog = fog;
 
     const camera = new THREE.PerspectiveCamera(
-      48,
+      46,
       container.clientWidth / Math.max(container.clientHeight, 1),
       0.1,
-      90
+      110
     );
     camera.position.set(0, 0.15, 5.2);
 
-    const ambient = new THREE.AmbientLight(0x8fa8cc, 0.65);
+    const ambient = new THREE.AmbientLight(0x8fa8cc, 0.68);
     scene.add(ambient);
 
+    const cosmicUniverse = buildDeepCosmicUniverse(isMobile, isTablet);
     const rocky = buildRockyLandscape(isMobile);
     const spacePlanet = buildSpacePlanet(isMobile);
-    const energyWarp = buildEnergyRingAndWarp(isMobile);
+    const blackHole = buildBlackHoleSystem(isMobile);
     const asteroids = buildAsteroidField(isMobile);
     const underwater = buildUnderwaterEnvironment(isMobile);
     const horizon = buildOceanHorizon();
 
     scene.add(
+      cosmicUniverse.group,
       rocky.group,
       spacePlanet.group,
-      energyWarp.group,
+      blackHole.group,
       asteroids.group,
       underwater.group,
       horizon.group
     );
 
     // Preallocated scratch colors & vectors for zero GC pressure in rAF
-    const bgRocky = new THREE.Color(0x0b0d12);
-    const bgSpace = new THREE.Color(0x020307);
-    const bgSea = new THREE.Color(0x061a32);
-    const bgDusk = new THREE.Color(0x09132b);
+    const bgRocky = new THREE.Color(0x090b10);
+    const bgSpace = new THREE.Color(0x02040a);
+    const bgNewUniverse = new THREE.Color(0x061124);
+    const bgSea = new THREE.Color(0x071b33);
+    const bgDusk = new THREE.Color(0x08132b);
+    const bgHeroBridge = new THREE.Color(0x070a0f);
     const currentBg = new THREE.Color();
     const lookAtVec = new THREE.Vector3();
 
@@ -123,70 +141,129 @@ export default function CinematicWorldCanvas({ progressRef, renderTriggerRef, on
 
     const renderScene = (timeSec) => {
       const targetP = progressRef.current || 0;
-      smoothProgress += (targetP - smoothProgress) * (prefersReducedMotion ? 1 : 0.12);
+      const jumpDelta = Math.abs(targetP - smoothProgress);
+      const lerpStep = prefersReducedMotion || jumpDelta > 0.25 ? 1 : 0.14;
+      smoothProgress += (targetP - smoothProgress) * lerpStep;
       const p = smoothProgress;
 
       pointerSmooth.x += (pointerTarget.x - pointerSmooth.x) * 0.06;
       pointerSmooth.y += (pointerTarget.y - pointerSmooth.y) * 0.06;
 
-      // 1. Background & Fog color transitions across the 6 scenes
-      const toSpace = smoothstep(0.08, 0.18, p);
+      // 1. Background, Fog & Controlled Exposure across scenes
+      const toSpace = smoothstep(0.07, 0.15, p);
+      const toNewUni = smoothstep(0.39, 0.45, p);
       const toSea = smoothstep(0.56, 0.65, p);
       const toDusk = smoothstep(0.79, 0.87, p);
+      const toHeroBridge = smoothstep(0.91, 1.0, p);
 
-      currentBg.copy(bgRocky).lerp(bgSpace, toSpace).lerp(bgSea, toSea).lerp(bgDusk, toDusk);
+      currentBg
+        .copy(bgRocky)
+        .lerp(bgSpace, toSpace)
+        .lerp(bgNewUniverse, toNewUni)
+        .lerp(bgSea, toSea)
+        .lerp(bgDusk, toDusk)
+        .lerp(bgHeroBridge, toHeroBridge);
+
       renderer.setClearColor(currentBg, 1);
       fog.color.copy(currentBg);
-      fog.density = 0.032 * (1 - toSpace) + 0.042 * toSea * (1 - toDusk) + 0.012 * toDusk;
+      fog.density =
+        0.028 * (1 - toSpace) +
+        0.008 * toNewUni * (1 - toSea) +
+        0.036 * toSea * (1 - toDusk) +
+        0.01 * toDusk;
 
-      // 2. Scene visibility envelopes
-      const e1 = 1 - smoothstep(0.11, 0.17, p); // Rocky landscape
-      const e2 = bellEnvelope(p, 0.12, 0.18, 0.24, 0.29); // Ringed planet
-      const eStars = bellEnvelope(p, 0.08, 0.15, 0.55, 0.62); // Stars persist across 02-04
-      const e3 = bellEnvelope(p, 0.24, 0.29, 0.37, 0.43); // Energy ring / black hole
-      const eWarp = bellEnvelope(p, 0.34, 0.38, 0.41, 0.45); // Warp streaks
-      const e4 = bellEnvelope(p, 0.41, 0.46, 0.55, 0.60); // Asteroids + reflection astronaut
-      const e5 = bellEnvelope(p, 0.56, 0.63, 0.78, 0.84); // Underwater caustics
-      const e6 = smoothstep(0.78, 0.86, p); // Final ocean horizon
+      // Portal crossing intensity (peaks smoothly at p = 0.385 without prolonged whiteout)
+      const portalPulse = bellEnvelope(p, 0.35, 0.385, 0.395, 0.425);
+      renderer.toneMappingExposure = 1.12 + portalPulse * 0.34 + toNewUni * (1 - toSea) * 0.08;
+
+      if (portalOverlayRef?.current) {
+        const refrOp = portalPulse * 0.42;
+        portalOverlayRef.current.style.opacity = refrOp.toFixed(3);
+        portalOverlayRef.current.style.transform = `scale(${(0.92 + portalPulse * 0.25).toFixed(3)})`;
+      }
+
+      // 2. Non-overlapping Scene Envelopes (Planet exits completely BEFORE Black Hole enters!)
+      const e1 = 1 - smoothstep(0.1, 0.145, p); // Scene 01: Rocky canyon
+      const e2 = bellEnvelope(p, 0.115, 0.155, 0.205, 0.235); // Scene 02: Ringed Planet
+      const e3 = bellEnvelope(p, 0.238, 0.275, 0.365, 0.398); // Scene 03: SINGLE Black Hole
+      const e4 = bellEnvelope(p, 0.42, 0.465, 0.555, 0.6); // Scene 04: New Universe + Asteroids
+      const e5 = bellEnvelope(p, 0.565, 0.63, 0.785, 0.84); // Scene 05: Underwater Caustics
+      const e6 = smoothstep(0.785, 0.86, p); // Scene 06: Ocean Horizon
+
+      // --- MULTI-LAYER COSMIC STARFIELD & NEBULA ---
+      const starOp =
+        smoothstep(0.05, 0.13, p) * (1 - smoothstep(0.55, 0.63, p)) +
+        smoothstep(0.84, 0.94, p) * 0.72;
+      const newUniStarBoost = 1 + smoothstep(0.39, 0.46, p) * (1 - toSea) * 0.38;
+
+      // Scroll-driven forward travel distance + acceleration during portal crossing
+      const portalAccel = smoothstep(0.33, 0.46, p);
+      const travelDist = p * 22 + portalAccel * 18;
+      const lensStrength = bellEnvelope(p, 0.25, 0.34, 0.38, 0.415) * 1.15;
+
+      cosmicUniverse.group.visible = starOp > 0.01;
+      if (cosmicUniverse.group.visible) {
+        cosmicUniverse.farStars.uniforms.uTime.value = timeSec;
+        cosmicUniverse.farStars.uniforms.uOpacity.value = clamp01(starOp);
+        cosmicUniverse.farStars.uniforms.uBoost.value = newUniStarBoost;
+        cosmicUniverse.farStars.uniforms.uTravelZ.value = travelDist;
+        cosmicUniverse.farStars.uniforms.uLensStrength.value = lensStrength * 0.65;
+
+        cosmicUniverse.midStars.uniforms.uTime.value = timeSec;
+        cosmicUniverse.midStars.uniforms.uOpacity.value = clamp01(starOp);
+        cosmicUniverse.midStars.uniforms.uBoost.value = newUniStarBoost;
+        cosmicUniverse.midStars.uniforms.uTravelZ.value = travelDist;
+        cosmicUniverse.midStars.uniforms.uLensStrength.value = lensStrength;
+
+        // Near-field velocity-stretched trails during approach, portal crossing, and cosmic tunnel
+        const trailOp = bellEnvelope(p, 0.29, 0.36, 0.42, 0.49);
+        const speedStretch = 0.12 + bellEnvelope(p, 0.32, 0.38, 0.41, 0.47) * 3.8;
+        cosmicUniverse.streakUniforms.uOpacity.value = trailOp * 0.9;
+        cosmicUniverse.streakUniforms.uTravelZ.value = travelDist;
+        cosmicUniverse.streakUniforms.uStretch.value = speedStretch;
+
+        // Subtle atmospheric nebulae (visible in deep space & richer in new universe)
+        const nebulaOp = bellEnvelope(p, 0.14, 0.24, 0.54, 0.61);
+        cosmicUniverse.nebulaUniforms.uTime.value = timeSec;
+        cosmicUniverse.nebulaUniforms.uOpacity.value = nebulaOp;
+        cosmicUniverse.nebulaUniforms.uNewUniverse.value = toNewUni * (1 - toSea);
+      }
 
       // --- SCENE 01: Rocky Landscape ---
       rocky.group.visible = e1 > 0.01;
       if (rocky.group.visible) {
-        const s1 = smoothstep(0.0, 0.16, p);
+        const s1 = smoothstep(0.0, 0.14, p);
         rocky.terrainMat.opacity = e1;
         rocky.pebbleMat.opacity = e1;
-        rocky.shaftMat.uniforms.uOpacity.value = e1 * (1 - smoothstep(0.04, 0.11, p));
-        rocky.mistMat.uniforms.uOpacity.value = e1 * (1 - smoothstep(0.04, 0.12, p));
+        rocky.shaftMat.uniforms.uOpacity.value = e1 * (1 - smoothstep(0.04, 0.1, p));
+        rocky.mistMat.uniforms.uOpacity.value = e1 * (1 - smoothstep(0.04, 0.11, p));
         rocky.mistMat.uniforms.uTime.value = timeSec;
-        rocky.valleyKey.intensity = 35 * e1 * (1 - s1 * 0.75);
+        rocky.valleyKey.intensity = 34 * e1 * (1 - s1 * 0.78);
         rocky.valleyRim.intensity = 0.85 * e1;
         rocky.shardMat.opacity = e1;
         rocky.shard.position.y = -0.55 + Math.sin(timeSec * 1.4) * 0.12 + s1 * 0.8;
         rocky.shard.rotation.y = timeSec * 0.8;
-        // Valley sinks below as camera travels forward into space
         rocky.group.position.y = -s1 * 3.8;
         rocky.group.position.z = s1 * 9.5;
       }
 
-      // --- SCENE 02: Ringed Planet & Stars ---
-      spacePlanet.group.visible = e2 > 0.01 || eStars > 0.01;
+      // --- SCENE 02: Ringed Planet & Astronaut (cleanly exits at p = 0.235) ---
+      spacePlanet.group.visible = e2 > 0.01;
       if (spacePlanet.group.visible) {
-        const s2 = smoothstep(0.12, 0.28, p);
-        spacePlanet.starMat.uniforms.uOpacity.value = eStars;
+        const s2 = smoothstep(0.115, 0.235, p);
         spacePlanet.planetMat.uniforms.uOpacity.value = e2;
-        spacePlanet.planetMat.uniforms.uTime.value = timeSec;
         spacePlanet.ringMat.uniforms.uOpacity.value = e2;
 
         const planetBaseX = isMobile ? 1.65 : 3.4;
         spacePlanet.planetGroup.position.set(
-          planetBaseX - s2 * (isMobile ? 0.55 : 1.2) + pointerSmooth.x * 0.25,
-          -0.35 + s2 * 0.4 + pointerSmooth.y * 0.18,
-          -7.5 + s2 * 4.2
+          planetBaseX + s2 * (isMobile ? 1.5 : 2.6) + pointerSmooth.x * 0.25,
+          -0.35 + s2 * 0.45 + pointerSmooth.y * 0.18,
+          -7.5 + s2 * 4.5
         );
-        spacePlanet.planetGroup.rotation.y = s2 * 0.5 + timeSec * 0.04;
-        spacePlanet.planetGroup.scale.setScalar((isMobile ? 0.68 : 0.85) + s2 * 0.35);
+        spacePlanet.planetGroup.rotation.y = s2 * 0.55 + timeSec * 0.04;
+        spacePlanet.planetGroup.scale.setScalar((isMobile ? 0.68 : 0.86) + s2 * 0.3);
 
-        spacePlanet.astro.group.visible = e2 > 0.05;
+        spacePlanet.astro.group.visible = e2 > 0.04;
         spacePlanet.astro.materials.forEach((m) => {
           m.opacity = e2;
           m.transparent = e2 < 0.99;
@@ -199,33 +276,35 @@ export default function CinematicWorldCanvas({ progressRef, renderTriggerRef, on
         spacePlanet.astro.group.rotation.y = -0.5 + s2 * 0.7;
       }
 
-      // --- SCENE 03: Blue Energy Ring & Warp ---
-      energyWarp.group.visible = e3 > 0.01 || eWarp > 0.01;
-      if (energyWarp.group.visible) {
-        const s3 = smoothstep(0.25, 0.42, p);
-        energyWarp.coreMat.opacity = e3;
-        energyWarp.diskMat.uniforms.uTime.value = timeSec;
-        energyWarp.diskMat.uniforms.uOpacity.value = e3;
-        energyWarp.haloMat.uniforms.uTime.value = timeSec;
-        energyWarp.haloMat.uniforms.uOpacity.value = e3;
+      // --- SCENE 03: SINGLE BLACK HOLE APPROACH & PORTAL CROSSING ---
+      blackHole.group.visible = e3 > 0.01;
+      if (blackHole.group.visible) {
+        const s3 = smoothstep(0.238, 0.398, p);
+        // Smooth physical approach keeping photon sphere strictly outside core silhouette
+        const bhZ = -11.8 + s3 * 9.8;
+        const bhScale = (isMobile ? 0.7 : 0.9) + Math.pow(s3, 1.35) * 1.15;
 
-        const ringZ = -6.2 + s3 * 6.8;
-        const ringScale = 0.8 + s3 * 1.65;
-        energyWarp.coreMesh.position.z = ringZ;
-        energyWarp.diskMesh.position.z = ringZ;
-        energyWarp.haloMesh.position.z = ringZ;
-        energyWarp.coreMesh.scale.setScalar(ringScale);
-        energyWarp.diskMesh.scale.setScalar(ringScale);
-        energyWarp.haloMesh.scale.setScalar(ringScale);
-        energyWarp.diskMesh.rotation.x = Math.PI * 0.44 - s3 * 0.25;
+        blackHole.bhPivot.position.set(pointerSmooth.x * 0.16, 0.05 + pointerSmooth.y * 0.12, bhZ);
+        blackHole.bhPivot.scale.setScalar(bhScale);
 
-        energyWarp.streakMat.opacity = eWarp * 0.85;
-        energyWarp.streaks.position.z = smoothstep(0.32, 0.45, p) * 14;
-        energyWarp.streaks.scale.z = 1 + eWarp * 1.35;
-        energyWarp.streaks.rotation.z = timeSec * 0.15;
+        // Billboard photon/lensing shell always faces camera cleanly
+        blackHole.horizonBill.quaternion.copy(camera.quaternion);
+
+        blackHole.coreMat.opacity = e3;
+        blackHole.coreMat.depthWrite = e3 > 0.65;
+        blackHole.horizonMat.uniforms.uTime.value = timeSec;
+        blackHole.horizonMat.uniforms.uOpacity.value = e3;
+        blackHole.diskInner.mat.uniforms.uTime.value = timeSec;
+        blackHole.diskInner.mat.uniforms.uOpacity.value = e3;
+        blackHole.diskOuter.mat.uniforms.uTime.value = timeSec;
+        blackHole.diskOuter.mat.uniforms.uOpacity.value = e3 * 0.88;
+
+        // Subtle perspective tilt evolution as camera approaches accretion plane
+        blackHole.diskInner.mesh.rotation.x = Math.PI * 0.43 - s3 * 0.14;
+        blackHole.diskOuter.mesh.rotation.x = Math.PI * 0.445 - s3 * 0.14;
       }
 
-      // --- SCENE 04: Floating Asteroids & Astronaut ---
+      // --- SCENE 04: New Cosmic Universe — Floating Asteroids & Astronaut ---
       asteroids.group.visible = e4 > 0.01;
       if (asteroids.group.visible) {
         const s4 = smoothstep(0.42, 0.59, p);
@@ -248,7 +327,7 @@ export default function CinematicWorldCanvas({ progressRef, renderTriggerRef, on
           m.transparent = e4 < 0.99;
         });
         asteroids.astro.group.position.set(
-          1.9 - s4 * 2.6,
+          (isMobile ? 1.1 : 1.9) - s4 * (isMobile ? 1.6 : 2.6),
           -0.35 + Math.sin(timeSec * 0.8) * 0.15,
           -3.6 + s4 * 1.5
         );
@@ -270,11 +349,12 @@ export default function CinematicWorldCanvas({ progressRef, renderTriggerRef, on
       horizon.group.visible = e6 > 0.01;
       if (horizon.group.visible) {
         const s6 = smoothstep(0.79, 1.0, p);
-        horizon.skyMat.uniforms.uOpacity.value = e6;
-        horizon.mtnMat.opacity = e6 * 0.95;
+        const exitSoften = 1 - smoothstep(0.94, 1.0, p) * 0.55;
+        horizon.skyMat.uniforms.uOpacity.value = e6 * (0.45 + 0.55 * exitSoften);
+        horizon.mtnMat.opacity = e6 * 0.95 * exitSoften;
         horizon.waterMat.uniforms.uTime.value = timeSec;
-        horizon.waterMat.uniforms.uOpacity.value = e6;
-        horizon.horizonLight.intensity = 1.8 * e6;
+        horizon.waterMat.uniforms.uOpacity.value = e6 * exitSoften;
+        horizon.horizonLight.intensity = 1.8 * e6 * exitSoften;
         horizon.astro.materials.forEach((m) => {
           m.opacity = e6;
           m.transparent = e6 < 0.99;
@@ -288,17 +368,28 @@ export default function CinematicWorldCanvas({ progressRef, renderTriggerRef, on
         );
       }
 
-      // 3. Continuous scroll-driven Camera Choreography + subtle mouse parallax
-      const camX = pointerSmooth.x * (isMobile ? 0.08 : 0.28);
+      // 3. Continuous scroll-driven Camera Choreography + dynamic FOV during portal crossing
+      const fovBoost = bellEnvelope(p, 0.31, 0.385, 0.405, 0.465) * 11.0;
+      const targetFov = 46 + fovBoost;
+      if (Math.abs(camera.fov - targetFov) > 0.02) {
+        camera.fov = targetFov;
+        camera.updateProjectionMatrix();
+      }
+
+      const camX = pointerSmooth.x * (isMobile ? 0.08 : 0.26);
       const camY =
         0.15 -
-        smoothstep(0.0, 0.15, p) * 0.2 +
+        smoothstep(0.0, 0.14, p) * 0.18 +
         smoothstep(0.56, 0.65, p) * 0.15 +
-        pointerSmooth.y * (isMobile ? 0.06 : 0.18);
-      const camZ = 5.2 - smoothstep(0.0, 0.14, p) * 0.6 + smoothstep(0.79, 0.9, p) * 0.4;
+        pointerSmooth.y * (isMobile ? 0.06 : 0.16);
+      const camZ =
+        5.2 -
+        smoothstep(0.0, 0.14, p) * 0.55 -
+        bellEnvelope(p, 0.28, 0.38, 0.41, 0.47) * 0.85 +
+        smoothstep(0.79, 0.9, p) * 0.45;
 
       camera.position.set(camX, camY, camZ);
-      lookAtVec.set(pointerSmooth.x * 0.15, -0.05 + pointerSmooth.y * 0.1, -8);
+      lookAtVec.set(pointerSmooth.x * 0.14, -0.04 + pointerSmooth.y * 0.09, -8.5);
       camera.lookAt(lookAtVec);
 
       renderer.render(scene, camera);
@@ -354,7 +445,9 @@ export default function CinematicWorldCanvas({ progressRef, renderTriggerRef, on
     startLoop();
     if (renderTriggerRef) {
       renderTriggerRef.current = () => {
-        if (prefersReducedMotion) renderScene(0.5);
+        if (prefersReducedMotion || Math.abs((progressRef.current || 0) - smoothProgress) > 0.25) {
+          renderScene(elapsed || 0.5);
+        }
       };
     }
 
@@ -367,16 +460,17 @@ export default function CinematicWorldCanvas({ progressRef, renderTriggerRef, on
       window.removeEventListener('resize', handleResize);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
 
+      cosmicUniverse.dispose();
       rocky.dispose();
       spacePlanet.dispose();
-      energyWarp.dispose();
+      blackHole.dispose();
       asteroids.dispose();
       underwater.dispose();
       horizon.dispose();
       ambient.dispose();
       renderer.dispose();
     };
-  }, [prefersReducedMotion, progressRef]);
+  }, [prefersReducedMotion, progressRef, portalOverlayRef]);
 
   return (
     <div ref={containerRef} className="cinematic-canvas-wrap" aria-hidden="true">

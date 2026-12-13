@@ -1,14 +1,14 @@
 /* =========================================================
-   ABOUT SECTION — "ENTER MY WORLD" SCOPED IDENTITY
+   ABOUT SECTION — UNIFIED GRAPHITE / NEUTRAL TEAL IDENTITY
    Strictly scoped to .about-section (does not alter :root)
    ========================================================= */
 .about-section {
-  --about-bg: #080f20;
-  --about-depth: #172c49;
-  --about-ocean: #477b9e;
-  --about-cyan: #75d9dc;
-  --about-violet: #a89bea;
-  --about-mist: #e7edf5;
+  --about-bg: #080a0f;
+  --about-depth: #13161f;
+  --about-ocean: #64748b;
+  --about-cyan: #5eead4;
+  --about-violet: #bfff00;
+  --about-mist: #f3f4ef;
 
   position: relative;
   background-color: var(--about-bg);
@@ -33,7 +33,7 @@
   outline-offset: 3px;
 }
 
-/* Feathered Boundary Transitions: Hero (#070709) <-> About (#080F20) <-> Education (#070709) */
+/* Feathered Boundary Transitions: Hero (#070709) <-> About (#080A0F) <-> Education (#070709) */
 .about-transition-top,
 .about-transition-bottom {
   position: absolute;
@@ -46,12 +46,12 @@
 
 .about-transition-top {
   top: 0;
-  background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(8, 15, 32, 0.72) 58%, transparent 100%);
+  background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(8, 10, 15, 0.72) 58%, transparent 100%);
 }
 
 .about-transition-bottom {
   bottom: 0;
-  background: linear-gradient(0deg, var(--bg-primary) 0%, rgba(8, 15, 32, 0.78) 55%, transparent 100%);
+  background: linear-gradient(0deg, var(--bg-primary) 0%, rgba(8, 10, 15, 0.78) 55%, transparent 100%);
 }
 
 /* Sticky Full-Viewport 3D Universe Layer */
@@ -79,15 +79,15 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 75% 32%, rgba(117, 217, 220, 0.08) 0%, transparent 48%),
-    radial-gradient(circle at 22% 70%, rgba(168, 155, 234, 0.08) 0%, transparent 50%),
-    linear-gradient(180deg, rgba(8, 15, 32, 0.25) 0%, rgba(8, 15, 32, 0.55) 55%, rgba(8, 15, 32, 0.45) 100%);
+    radial-gradient(circle at 75% 32%, rgba(94, 234, 212, 0.06) 0%, transparent 48%),
+    radial-gradient(circle at 22% 70%, rgba(191, 255, 0, 0.05) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(8, 10, 15, 0.25) 0%, rgba(8, 10, 15, 0.58) 55%, rgba(8, 10, 15, 0.45) 100%);
   pointer-events: none;
 }
 
 /* Designed CSS Atmospheric Fallback when WebGL is unavailable */
 .about-css-fallback {
-  background: radial-gradient(ellipse 85% 75% at 55% 40%, #172c49 0%, #080f20 70%);
+  background: radial-gradient(ellipse 85% 75% at 55% 40%, #13161f 0%, #080a0f 70%);
 }
 
 .about-css-fallback__orb {
@@ -101,7 +101,7 @@
   height: min(50vw, 480px);
   top: 12%;
   right: 10%;
-  background: radial-gradient(circle, rgba(117, 217, 220, 0.2) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.14) 0%, transparent 70%);
 }
 
 .about-css-fallback__orb--violet {
@@ -109,15 +109,15 @@
   height: min(45vw, 440px);
   bottom: 14%;
   left: 8%;
-  background: radial-gradient(circle, rgba(168, 155, 234, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(191, 255, 0, 0.11) 0%, transparent 70%);
 }
 
 .about-css-fallback__grid {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(117, 217, 220, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(94, 234, 212, 0.12) 1px, transparent 1px);
   background-size: 48px 48px;
-  opacity: 0.28;
+  opacity: 0.24;
 }
 
 /* Foreground Storytelling Flow */
@@ -192,30 +192,30 @@
   color: transparent;
 }
 
-/* Scoped Translucent Deep-Navy Glass Panels */
+/* Scoped Translucent Graphite Glass Panels */
 .about-panel {
   position: relative;
   padding: clamp(1.6rem, 3.2vw, 2.4rem);
   border-radius: var(--radius-md);
   background: linear-gradient(
     145deg,
-    rgba(23, 44, 73, 0.44) 0%,
-    rgba(8, 15, 32, 0.78) 100%
+    rgba(19, 22, 31, 0.65) 0%,
+    rgba(9, 11, 15, 0.85) 100%
   );
-  border: 1px solid rgba(117, 217, 220, 0.2);
+  border: 1px solid rgba(94, 234, 212, 0.18);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow:
-    0 28px 64px -26px rgba(3, 8, 22, 0.92),
-    inset 0 1px 0 rgba(231, 237, 245, 0.08);
+    0 28px 64px -26px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(243, 244, 239, 0.06);
   transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--ease-out-expo);
 }
 
 .about-panel:hover {
-  border-color: rgba(117, 217, 220, 0.48);
+  border-color: rgba(94, 234, 212, 0.42);
   box-shadow:
-    0 32px 70px -24px rgba(3, 8, 22, 0.96),
-    0 0 36px -14px rgba(117, 217, 220, 0.25);
+    0 32px 70px -24px rgba(0, 0, 0, 0.96),
+    0 0 36px -14px rgba(94, 234, 212, 0.18);
 }
 
 /* Moment 02 — A LITTLE ABOUT ME */
@@ -230,7 +230,7 @@
   width: 340px;
   height: 280px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(117, 217, 220, 0.14), rgba(168, 155, 234, 0.06) 50%, transparent 72%);
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.11), rgba(191, 255, 0, 0.05) 50%, transparent 72%);
   filter: blur(55px);
   pointer-events: none;
   z-index: -1;
@@ -326,8 +326,8 @@
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: rgba(8, 15, 32, 0.92);
-  border: 1px solid rgba(117, 217, 220, 0.45);
+  background: rgba(11, 13, 18, 0.92);
+  border: 1px solid rgba(94, 234, 212, 0.36);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
@@ -382,26 +382,26 @@
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--about-mist);
-  background: rgba(117, 217, 220, 0.12);
-  border: 1px solid rgba(117, 217, 220, 0.38);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.34);
   transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
 }
 
 .about-pill:hover {
   border-color: var(--about-cyan);
-  background: rgba(117, 217, 220, 0.2);
+  background: rgba(94, 234, 212, 0.18);
   transform: translateY(-2px);
 }
 
 .about-pill--subtle {
-  background: rgba(23, 44, 73, 0.52);
-  border-color: rgba(168, 155, 234, 0.34);
+  background: rgba(19, 22, 31, 0.65);
+  border-color: rgba(191, 255, 0, 0.28);
   color: var(--about-mist);
 }
 
 .about-pill--subtle:hover {
   border-color: var(--about-violet);
-  background: rgba(168, 155, 234, 0.18);
+  background: rgba(191, 255, 0, 0.12);
 }
 
 /* Moment 04 — STILL EXPLORING */
@@ -427,8 +427,8 @@
   gap: 0.65rem;
   padding: 0.85rem 1.4rem;
   border-radius: var(--radius-full);
-  background: rgba(23, 44, 73, 0.6);
-  border: 1px solid rgba(117, 217, 220, 0.38);
+  background: rgba(19, 22, 31, 0.72);
+  border: 1px solid rgba(94, 234, 212, 0.34);
   color: var(--about-cyan);
   font-family: var(--font-heading);
   font-size: 0.9rem;
@@ -443,9 +443,9 @@
 
 .about-exit-link:hover {
   border-color: var(--about-cyan);
-  background: rgba(117, 217, 220, 0.14);
+  background: rgba(94, 234, 212, 0.12);
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -10px rgba(117, 217, 220, 0.35);
+  box-shadow: 0 12px 28px -10px rgba(94, 234, 212, 0.25);
 }
 
 @media (max-width: 960px) {

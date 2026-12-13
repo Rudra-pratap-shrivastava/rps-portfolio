@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowDownRight, Download, Github, Linkedin, Sparkles } from 'lucide-react';
+import { ArrowDownRight, Download, FileX2, Github, Linkedin, MoreVertical, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import HeroScene3D from './webgl/HeroScene3D';
@@ -14,7 +15,7 @@ const STATUS_META = {
     tone: 'initializing',
   },
   live: {
-    label: 'LIVE // REALTIME-3D',
+    label: '',
     tone: 'live',
   },
   fallback: {
@@ -60,15 +61,18 @@ function StaticHeroFallback() {
 }
 
 export default function Hero({ ready, onNotify }) {
+  const { resume, openProtectedManager } = usePortfolio();
   const prefersReducedMotion = useReducedMotion();
   const isDesktopPointer = useMediaQuery('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
   const tiltEnabled = isDesktopPointer && !prefersReducedMotion;
 
   const heroRef = useRef(null);
   const cardRef = useRef(null);
+  const resumeGroupRef = useRef(null);
 
   const [webglStatus, setWebglStatus] = useState('initializing');
   const [localTime, setLocalTime] = useState(null);
+  const [resumeMenuOpen, setResumeMenuOpen] = useState(false);
 
   const headingWords = useMemo(() => PERSONAL_INFO.heroHeading.split(' '), []);
 
@@ -179,13 +183,38 @@ export default function Hero({ ready, onNotify }) {
     }
   };
 
-  const handleResumeDownload = () => {
-    if (PERSONAL_INFO.isResumePlaceholder) {
+  const handleResumeDownload = (e) => {
+    if (!resume?.isAvailable || !resume?.url) {
+      e.preventDefault();
       onNotify(
-        'Downloading placeholder resume PDF. Replace public/resume/Rudra_Pratap_Shrivastava_Resume.pdf with your final resume anytime.'
+        'Resume PDF is currently unavailable. Use the Manage menu next to the button to upload a new resume.'
+      );
+      return;
+    }
+    if (resume.id === 'local-default' && PERSONAL_INFO.isResumePlaceholder) {
+      onNotify(
+        'Downloading baseline resume PDF. Update it anytime from the Resume Manager.'
       );
     }
   };
+
+  useEffect(() => {
+    if (!resumeMenuOpen) return undefined;
+    const handlePointerDown = (e) => {
+      if (resumeGroupRef.current && !resumeGroupRef.current.contains(e.target)) {
+        setResumeMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setResumeMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [resumeMenuOpen]);
 
   const scrollToProjects = (e) => {
     e.preventDefault();
@@ -294,19 +323,73 @@ export default function Hero({ ready, onNotify }) {
               <ArrowDownRight size={18} />
             </a>
 
-            <a
-              href={PERSONAL_INFO.resumePath}
-              download={PERSONAL_INFO.resumeFileName}
-              onClick={handleResumeDownload}
-              className="btn btn--secondary"
-              data-magnetic
-            >
-              <Download size={17} />
-              <span>Download Resume</span>
-              {PERSONAL_INFO.isResumePlaceholder && (
-                <span className="hero-btn-tag">Placeholder</span>
+            <div className="hero-resume-group" ref={resumeGroupRef}>
+              {resume?.isAvailable && resume?.url ? (
+                <a
+                  href={resume.url}
+                  download={resume.originalFilename || PERSONAL_INFO.resumeFileName}
+                  target={resume.id !== 'local-default' ? '_blank' : undefined}
+                  rel={resume.id !== 'local-default' ? 'noopener noreferrer' : undefined}
+                  onClick={handleResumeDownload}
+                  className="btn btn--secondary hero-resume-btn"
+                  data-magnetic
+                >
+                  <Download size={17} />
+                  <span>Download Resume</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResumeDownload}
+                  className="btn btn--secondary hero-resume-btn hero-resume-btn--unavailable"
+                  aria-label="Resume currently unavailable"
+                >
+                  <FileX2 size={17} />
+                  <span>Resume Unavailable</span>
+                </button>
               )}
-            </a>
+
+              <button
+                type="button"
+                className="hero-resume-more"
+                aria-haspopup="menu"
+                aria-expanded={resumeMenuOpen}
+                aria-label="Manage resume actions"
+                onClick={() => setResumeMenuOpen((open) => !open)}
+              >
+                <MoreVertical size={16} aria-hidden="true" />
+              </button>
+
+              {resumeMenuOpen && (
+                <div className="hero-resume-dropdown" role="menu" aria-label="Resume actions">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="hero-resume-dropdown__item"
+                    onClick={() => {
+                      setResumeMenuOpen(false);
+                      openProtectedManager('resume', 'update');
+                    }}
+                  >
+                    <RefreshCw size={14} aria-hidden="true" />
+                    <span>Update Resume</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="hero-resume-dropdown__item hero-resume-dropdown__item--danger"
+                    disabled={!resume?.isAvailable}
+                    onClick={() => {
+                      setResumeMenuOpen(false);
+                      openProtectedManager('resume', 'delete');
+                    }}
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                    <span>Delete Resume</span>
+                  </button>
+                </div>
+              )}
+            </div>
 
             <div className="hero-socials" aria-label="Social links">
               <a

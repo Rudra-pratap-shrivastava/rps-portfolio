@@ -21,15 +21,23 @@ const INITIAL_FORM = {
   email: '',
   subject: '',
   message: '',
+  botField: '',
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function encodeFormData(data) {
+  return Object.keys(data)
+    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
+    .join('&');
+}
 
 export default function Contact({ onNotify }) {
   const sectionRef = useRef(null);
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
-  const [submittedPreview, setSubmittedPreview] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitResult, setSubmitResult] = useState({ status: '', message: '' });
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -82,13 +90,15 @@ export default function Contact({ onNotify }) {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
-    if (submittedPreview) {
-      setSubmittedPreview(false);
+    if (submitResult.status) {
+      setSubmitResult({ status: '', message: '' });
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const nextErrors = validate(formData);
     setErrors(nextErrors);
 
@@ -96,11 +106,61 @@ export default function Contact({ onNotify }) {
       return;
     }
 
-    setSubmittedPreview(true);
-    setFormData(INITIAL_FORM);
-    onNotify(
-      'Form validation passed! Note: Connect a backend service (such as Formspree, EmailJS, or a custom API) to enable live email delivery.'
-    );
+    setSubmitting(true);
+    setSubmitResult({ status: '', message: '' });
+
+    const isLocalPreview =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+    if (isLocalPreview) {
+      setSubmitting(false);
+      setSubmitResult({
+        status: 'info',
+        message:
+          'Local dev validation passed. Deploy to Netlify to submit live messages directly through Netlify Forms.',
+      });
+      onNotify(
+        'Contact form validated cleanly! Live Netlify Forms delivery activates automatically on your deployed Netlify URL.'
+      );
+      return;
+    }
+
+    try {
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: encodeFormData({
+          'form-name': 'contact',
+          'bot-field': formData.botField,
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: formData.subject.trim(),
+          message: formData.message.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Submission returned HTTP ${response.status}`);
+      }
+
+      setFormData(INITIAL_FORM);
+      setSubmitResult({
+        status: 'success',
+        message: 'Message received! Thank you for reaching out — I will respond shortly.',
+      });
+      onNotify('Your message was submitted cleanly via Netlify Forms.');
+    } catch (err) {
+      setSubmitResult({
+        status: 'error',
+        message:
+          err?.message ||
+          'Unable to send message right now. Please try emailing directly using the address on the left.',
+      });
+      onNotify('Contact form delivery encountered an issue. Please use direct email if it persists.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleSocialPlaceholder = (e, label, url) => {
@@ -219,13 +279,34 @@ export default function Contact({ onNotify }) {
             </div>
           </div>
 
-          {/* Right Form with Client Validation & Backend Notice */}
+          {/* Right Form with Netlify Forms + Client Validation */}
           <div className="contact-form-wrap contact-reveal">
-            <form className="glass-card contact-form" onSubmit={handleSubmit} noValidate>
+            <form
+              name="contact"
+              method="POST"
+              data-netlify="true"
+              data-netlify-honeypot="bot-field"
+              className="glass-card contact-form"
+              onSubmit={handleSubmit}
+              noValidate
+            >
+              <input type="hidden" name="form-name" value="contact" />
+              <div style={{ display: 'none' }} aria-hidden="true">
+                <label htmlFor="bot-field">
+                  Leave empty:
+                  <input
+                    id="bot-field"
+                    name="bot-field"
+                    value={formData.botField}
+                    onChange={(e) => setFormData((p) => ({ ...p, botField: e.target.value }))}
+                  />
+                </label>
+              </div>
+
               <div className="contact-backend-notice" role="note">
                 <Info size={17} className="contact-backend-notice__icon" aria-hidden="true" />
                 <span>
-                  <strong>Frontend-only mode:</strong> Fields and email format are validated locally. Backend or third-party service integration (e.g., Formspree / EmailJS / API route) is required for actual message delivery.
+                  Powered by <strong>Netlify Forms</strong> on production deployment with full client validation and direct Gmail notifications.
                 </span>
               </div>
 
@@ -329,29 +410,36 @@ export default function Contact({ onNotify }) {
                 )}
               </div>
 
-              {submittedPreview && (
+              {submitResult.status && (
                 <motion.div
-                  className="contact-success"
-                  role="status"
+                  className={
+                    submitResult.status === 'error'
+                      ? 'form-error'
+                      : 'contact-success'
+                  }
+                  role={submitResult.status === 'error' ? 'alert' : 'status'}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <CheckCircle2 size={18} aria-hidden="true" />
-                  <span>
-                    Validation successful! No message was sent externally because backend delivery is not yet connected.
-                  </span>
+                  {submitResult.status === 'error' ? (
+                    <AlertCircle size={18} aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 size={18} aria-hidden="true" />
+                  )}
+                  <span>{submitResult.message}</span>
                 </motion.div>
               )}
 
               <motion.button
                 type="submit"
+                disabled={submitting}
                 className="btn btn--primary contact-submit"
-                whileTap={{ scale: 0.98 }}
+                whileTap={{ scale: submitting ? 1 : 0.98 }}
                 data-magnetic
               >
                 <Send size={17} />
-                <span>Send Message</span>
+                <span>{submitting ? 'Sending...' : 'Send Message'}</span>
               </motion.button>
             </form>
           </div>

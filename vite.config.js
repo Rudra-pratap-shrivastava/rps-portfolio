@@ -10,6 +10,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
+          'vendor-supabase': ['@supabase/supabase-js'],
           'vendor-three': ['three'],
           'vendor-gsap': ['gsap'],
           'vendor-motion': ['motion'],

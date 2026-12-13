@@ -113,6 +113,34 @@
   color: var(--text-dim);
 }
 
+.footer-bottom-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.15rem;
+}
+
+.footer-manage-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.72rem;
+  border-radius: var(--radius-full);
+  background: rgba(18, 20, 26, 0.88);
+  border: 1px solid rgba(212, 215, 223, 0.16);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.footer-manage-btn:hover {
+  color: var(--accent-lime);
+  border-color: rgba(191, 255, 0, 0.45);
+  background: rgba(191, 255, 0, 0.08);
+}
+
 .footer-top-btn {
   display: inline-flex;
   align-items: center;

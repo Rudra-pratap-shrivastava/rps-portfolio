@@ -7,8 +7,44 @@
       name="description"
       content="Portfolio of Rudra Pratap Shrivastava — B.Tech CSE (AI & ML) student at JUET Guna, aspiring AI/ML, Robotics & Software Developer."
     />
+    <meta name="author" content="Rudra Pratap Shrivastava" />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#070709" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rudra Pratap Shrivastava Portfolio" />
+    <meta property="og:title" content="Rudra Pratap Shrivastava | Interactive 3D Developer Portfolio" />
+    <meta
+      property="og:description"
+      content="B.Tech CSE (AI & ML) student at JUET Guna building AI, Robotics, and modern Web applications."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Rudra Pratap Shrivastava | Interactive 3D Developer Portfolio" />
+    <meta
+      name="twitter:description"
+      content="B.Tech CSE (AI & ML) student at JUET Guna building AI, Robotics, and modern Web applications."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070709' stroke='%23bfff00' stroke-width='4'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='%23bfff00' font-family='monospace' font-weight='700' font-size='22'%3ERPS%3C/text%3E%3C/svg%3E"
+    />
     <title>Rudra Pratap Shrivastava | Interactive 3D Developer Portfolio</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Rudra Pratap Shrivastava",
+        "description": "Computer Science Engineering (AI & ML) undergraduate at Jaypee University of Engineering and Technology (JUET), Guna.",
+        "affiliation": {
+          "@type": "CollegeOrUniversity",
+          "name": "Jaypee University of Engineering and Technology (JUET), Guna"
+        },
+        "sameAs": [
+          "https://github.com/Rudra-pratap-shrivastava",
+          "https://www.linkedin.com/in/rudra-pratap-shrivastava-9402a5375/"
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,6 +53,13 @@
     />
   </head>
   <body>
+    <!-- Hidden form for Netlify Forms build-time detection -->
+    <form name="contact" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="subject" />
+      <textarea name="message"></textarea>
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

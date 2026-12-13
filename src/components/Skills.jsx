@@ -1,8 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Terminal, Globe, BrainCircuit, Database, Wrench } from 'lucide-react';
-import { SKILL_CATEGORIES } from '../data/portfolioData';
+import {
+  BrainCircuit,
+  Code2,
+  Cpu,
+  Database,
+  Globe,
+  Server,
+  Sparkles,
+  Terminal,
+  Wrench,
+} from 'lucide-react';
+import { usePortfolio } from '../context/PortfolioContext';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import './Skills.css';
@@ -15,11 +25,15 @@ const ICON_MAP = {
   BrainCircuit,
   Database,
   Wrench,
+  Code2,
+  Server,
+  Sparkles,
+  Cpu,
 };
 
-function SkillCategoryCard({ category, tiltEnabled }) {
+function SkillCategoryCard({ category, index, tiltEnabled }) {
   const cardRef = useRef(null);
-  const Icon = ICON_MAP[category.iconName] || Terminal;
+  const Icon = ICON_MAP[category.iconName || category.icon] || Terminal;
 
   const handleMouseMove = (e) => {
     const card = cardRef.current;
@@ -45,82 +59,122 @@ function SkillCategoryCard({ category, tiltEnabled }) {
   };
 
   return (
-    <article
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={`skill-card glass-card skill-card--${category.accent}`}
-      data-cursor="interactive"
-    >
-      <div className="skill-card__glow" aria-hidden="true" />
+    <div className="skill-card-window" data-depth={index % 3}>
+      <div className="skill-card-motion">
+        <article
+          ref={cardRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className={`skill-card glass-card skill-card--${category.accent}`}
+          data-cursor="interactive"
+        >
+          <div className="skill-card__glow" aria-hidden="true" />
 
-      <div className="skill-card__head">
-        <div className="skill-card__icon-box" aria-hidden="true">
-          <Icon size={22} className="skill-card__icon" />
-        </div>
-        <div>
-          <h3 className="skill-card__title">{category.title}</h3>
-          <p className="skill-card__desc">{category.description}</p>
-        </div>
+          <div className="skill-card__head">
+            <div className="skill-card__icon-box" aria-hidden="true">
+              <Icon size={22} className="skill-card__icon" />
+            </div>
+            <div>
+              <h3 className="skill-card__title">{category.title}</h3>
+              <p className="skill-card__desc">{category.description}</p>
+            </div>
+          </div>
+
+          <ul className="skill-chips" aria-label={`${category.title} skills`}>
+            {(category.skills || []).map((skill) => (
+              <li key={`${category.id}-${skill}`} className="skill-chip">
+                <span className="skill-chip__dot" aria-hidden="true" />
+                <span>{skill}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
       </div>
-
-      <ul className="skill-chips" aria-label={`${category.title} skills`}>
-        {category.skills.map((skill) => (
-          <li key={skill} className="skill-chip">
-            <span className="skill-chip__dot" aria-hidden="true" />
-            <span>{skill}</span>
-          </li>
-        ))}
-      </ul>
-    </article>
+    </div>
   );
 }
 
 export default function Skills() {
+  const { skillCategories } = usePortfolio();
   const sectionRef = useRef(null);
   const isDesktopPointer = useMediaQuery('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
   const prefersReducedMotion = useReducedMotion();
   const tiltEnabled = isDesktopPointer && !prefersReducedMotion;
 
+  const skillsKey = useMemo(
+    () =>
+      skillCategories
+        .map((c) => `${c.id}:${c.title}:${(c.skills || []).join('|')}`)
+        .join(';;'),
+    [skillCategories]
+  );
+
   useEffect(() => {
     const mm = gsap.matchMedia();
-    const ctx = gsap.context(() => {
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.skills-header-reveal', {
-          y: 30,
-          opacity: 0,
-          duration: 0.7,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 80%',
-            once: true,
-          },
-        });
 
-        gsap.from('.skill-card', {
-          y: 42,
-          opacity: 0,
-          scale: 0.96,
-          duration: 0.65,
-          stagger: 0.1,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
+    mm.add(
+      '(prefers-reduced-motion: no-preference)',
+      () => {
+        const isNarrow = window.innerWidth < 768;
+
+        const tl = gsap.timeline({
           scrollTrigger: {
             trigger: '.skills-grid',
-            start: 'top 80%',
-            once: true,
+            start: 'top 95%',
+            end: 'top 42%',
+            scrub: 0.55,
+            invalidateOnRefresh: true,
           },
         });
-      });
-    }, sectionRef);
+
+        tl.fromTo(
+          '.skills-header-reveal',
+          { y: isNarrow ? 28 : 42, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.38, ease: 'power2.out' },
+          0
+        );
+
+        tl.fromTo(
+          '.skill-card-motion',
+          {
+            y: (i) => (isNarrow ? 54 : 84 + (i % 3) * 20),
+            opacity: 0,
+            scale: 0.95,
+          },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.52,
+            stagger: 0.085,
+            ease: 'power3.out',
+          },
+          0.06
+        );
+
+        tl.fromTo(
+          '.skill-chip',
+          { y: isNarrow ? 20 : 28, opacity: 0, scale: 0.92 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.28,
+            stagger: 0.036,
+            ease: 'power2.out',
+          },
+          0.22
+        );
+      },
+      sectionRef
+    );
+
+    ScrollTrigger.refresh();
 
     return () => {
-      ctx.revert();
       mm.revert();
     };
-  }, []);
+  }, [skillsKey]);
 
   return (
     <section
@@ -131,24 +185,27 @@ export default function Skills() {
       aria-labelledby="skills-heading"
     >
       <div className="container">
-        <div className="section-header skills-header-reveal">
-          <div className="section-eyebrow">
-            <span className="section-eyebrow-line" aria-hidden="true" />
-            <span>Technical Skills</span>
+        <div className="skills-header-window">
+          <div className="section-header skills-header-reveal">
+            <div className="section-eyebrow">
+              <span className="section-eyebrow-line" aria-hidden="true" />
+              <span>Technical Skills</span>
+            </div>
+            <h2 id="skills-heading" className="section-title">
+              Tools &amp; <span className="text-gradient">Technologies</span> I Work With
+            </h2>
+            <p className="section-subtitle">
+              An honest snapshot of my current technical toolkit across programming, web development, AI/ML fundamentals, databases, and developer tooling.
+            </p>
           </div>
-          <h2 id="skills-heading" className="section-title">
-            Tools &amp; <span className="text-gradient">Technologies</span> I Work With
-          </h2>
-          <p className="section-subtitle">
-            An honest snapshot of my current technical toolkit across programming, web development, AI/ML fundamentals, databases, and developer tooling.
-          </p>
         </div>
 
         <div className="skills-grid">
-          {SKILL_CATEGORIES.map((category) => (
+          {skillCategories.map((category, index) => (
             <SkillCategoryCard
-              key={category.id}
+              key={category.dbId || category.id}
               category={category}
+              index={index}
               tiltEnabled={tiltEnabled}
             />
           ))}

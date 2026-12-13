@@ -1,11 +1,31 @@
+.skills-header-window {
+  overflow: hidden;
+}
+
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.4rem;
 }
 
+.skill-card-window {
+  display: flex;
+  overflow: hidden;
+  padding-inline: 10px;
+  margin-inline: -10px;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+
+.skill-card-motion {
+  display: flex;
+  width: 100%;
+  will-change: transform, opacity;
+}
+
 .skill-card {
   position: relative;
+  width: 100%;
   padding: 1.65rem;
   overflow: hidden;
   display: flex;
@@ -39,9 +59,22 @@
 
 .skill-card--purple:hover,
 .skill-card--blue:hover,
-.skill-card--cyan:hover {
+.skill-card--cyan:hover,
+.skill-card--lime:hover,
+.skill-card--teal:hover,
+.skill-card--chrome:hover {
   border-color: rgba(191, 255, 0, 0.5);
   box-shadow: 0 24px 48px -20px rgba(191, 255, 0, 0.25);
+}
+
+.skill-card--teal:hover {
+  border-color: rgba(94, 234, 212, 0.45);
+  box-shadow: 0 24px 48px -20px rgba(94, 234, 212, 0.18);
+}
+
+.skill-card--chrome:hover {
+  border-color: rgba(212, 215, 223, 0.42);
+  box-shadow: 0 24px 48px -20px rgba(212, 215, 223, 0.14);
 }
 
 .skill-card__head {
@@ -103,13 +136,14 @@
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--text-secondary);
-  transition: border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  will-change: transform, opacity;
+  transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease;
 }
 
 .skill-chip:hover {
   border-color: rgba(191, 255, 0, 0.52);
   color: var(--text-primary);
-  transform: translateY(-2px);
+  background: rgba(24, 28, 36, 0.95);
 }
 
 .skill-chip__dot {

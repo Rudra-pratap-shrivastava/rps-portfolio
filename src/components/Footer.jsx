@@ -1,8 +1,10 @@
-import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
+import { ArrowUp, Github, Linkedin, Lock, Mail } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 import './Footer.css';
 
 export default function Footer({ onNotify }) {
+  const { openProtectedManager } = usePortfolio();
   const currentYear = new Date().getFullYear();
 
   const handleNavClick = (e, id) => {
@@ -102,15 +104,27 @@ export default function Footer({ onNotify }) {
             &copy; {currentYear} {PERSONAL_INFO.name}. Built with React.js, Three.js, GSAP &amp; Motion.
           </p>
 
-          <a
-            href="#home"
-            onClick={(e) => handleNavClick(e, 'home')}
-            className="footer-top-btn"
-            aria-label="Scroll back to top"
-          >
-            <span>Back to top</span>
-            <ArrowUp size={15} />
-          </a>
+          <div className="footer-bottom-actions">
+            <button
+              type="button"
+              onClick={() => openProtectedManager('projects')}
+              className="footer-manage-btn"
+              aria-label="Open protected portfolio content manager"
+            >
+              <Lock size={13} aria-hidden="true" />
+              <span>Manage Portfolio</span>
+            </button>
+
+            <a
+              href="#home"
+              onClick={(e) => handleNavClick(e, 'home')}
+              className="footer-top-btn"
+              aria-label="Scroll back to top"
+            >
+              <span>Back to top</span>
+              <ArrowUp size={15} />
+            </a>
+          </div>
         </div>
       </div>
     </footer>

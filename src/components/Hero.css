@@ -7,6 +7,25 @@
   overflow: hidden;
 }
 
+/* Seamless atmospheric bridge receiving Scene 06 Ocean twilight */
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 190px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 75% 80% at 70% 0%, rgba(16, 48, 62, 0.24) 0%, transparent 72%),
+    linear-gradient(
+      180deg,
+      #070709 0%,
+      rgba(9, 20, 26, 0.42) 38%,
+      rgba(191, 255, 0, 0.03) 74%,
+      transparent 100%
+    );
+}
+
 /* Full-Bleed Real-Time Three.js 3D Backdrop */
 .hero-webgl-layer {
   position: absolute;
@@ -133,6 +152,85 @@
   background: rgba(191, 255, 0, 0.14);
   color: var(--accent-lime);
   border: 1px solid rgba(191, 255, 0, 0.35);
+}
+
+.hero-resume-group {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.hero-resume-btn--unavailable {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.hero-resume-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  border-radius: var(--radius-full);
+  background: rgba(16, 18, 24, 0.85);
+  border: 1px solid rgba(212, 215, 223, 0.2);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-resume-more:hover,
+.hero-resume-more[aria-expanded='true'] {
+  color: var(--accent-lime);
+  border-color: rgba(191, 255, 0, 0.5);
+  background: rgba(191, 255, 0, 0.08);
+}
+
+.hero-resume-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 192px;
+  padding: 0.4rem;
+  border-radius: var(--radius-md);
+  background: rgba(13, 15, 20, 0.98);
+  border: 1px solid rgba(212, 215, 223, 0.2);
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 60;
+}
+
+.hero-resume-dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.55rem 0.72rem;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.hero-resume-dropdown__item:hover:not(:disabled) {
+  background: rgba(191, 255, 0, 0.1);
+  color: var(--accent-lime);
+}
+
+.hero-resume-dropdown__item--danger:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+}
+
+.hero-resume-dropdown__item:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 .hero-socials {

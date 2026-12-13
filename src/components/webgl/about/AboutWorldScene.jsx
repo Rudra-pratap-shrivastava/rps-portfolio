@@ -138,8 +138,8 @@ function createAbstractStructures(isMobile) {
   // 1. Central translucent crystalline chamber core (no extra transmission FBO pass)
   const coreGeo = new THREE.IcosahedronGeometry(1.55, isMobile ? 0 : 1);
   const coreMat = new THREE.MeshStandardMaterial({
-    color: 0x172c49,
-    emissive: 0x123254,
+    color: 0x161a24,
+    emissive: 0x0f1a1c,
     emissiveIntensity: 0.65,
     roughness: 0.14,
     metalness: 0.55,
@@ -152,12 +152,12 @@ function createAbstractStructures(isMobile) {
   root.add(coreMesh);
   disposables.push(coreGeo, coreMat);
 
-  // Subtle crystalline edges in Ice Cyan
+  // Subtle crystalline edges in restrained neutral teal
   const edgeGeo = new THREE.EdgesGeometry(coreGeo);
   const edgeMat = new THREE.LineBasicMaterial({
-    color: 0x75d9dc,
+    color: 0x5eead4,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.32,
   });
   const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
   coreMesh.add(edgeLines);
@@ -166,13 +166,13 @@ function createAbstractStructures(isMobile) {
   // 2. Smooth organic spatial torus-knot curve
   const ribbonGeo = new THREE.TorusKnotGeometry(2.25, 0.022, isMobile ? 72 : 128, 10, 2, 3);
   const ribbonMat = new THREE.MeshStandardMaterial({
-    color: 0x477b9e,
-    emissive: 0xa89bea,
-    emissiveIntensity: 0.28,
+    color: 0x2c3340,
+    emissive: 0xbfff00,
+    emissiveIntensity: 0.18,
     roughness: 0.25,
     metalness: 0.65,
     transparent: true,
-    opacity: 0.45,
+    opacity: 0.42,
   });
   const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
   ribbonMesh.position.set(-1.35, -0.35, -3.4);
@@ -182,9 +182,9 @@ function createAbstractStructures(isMobile) {
   // 3. Thin orbital architecture rings
   const ringGeo = new THREE.TorusGeometry(3.15, 0.008, 8, 110);
   const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x75d9dc,
+    color: 0x5eead4,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.2,
   });
   const orbitRing = new THREE.Mesh(ringGeo, ringMat);
   orbitRing.rotation.set(Math.PI * 0.35, 0.3, 0);
@@ -195,13 +195,13 @@ function createAbstractStructures(isMobile) {
   // 4. Distant floating translucent prism monoliths
   const shardGeo = new THREE.OctahedronGeometry(0.45, 0);
   const shardMat = new THREE.MeshStandardMaterial({
-    color: 0x172c49,
-    emissive: 0x75d9dc,
-    emissiveIntensity: 0.16,
+    color: 0x161a24,
+    emissive: 0x5eead4,
+    emissiveIntensity: 0.14,
     roughness: 0.22,
     metalness: 0.45,
     transparent: true,
-    opacity: 0.38,
+    opacity: 0.36,
   });
   disposables.push(shardGeo, shardMat);
 
@@ -247,14 +247,14 @@ function createAbstractStructures(isMobile) {
  * Builds the atmospheric cyan / violet / deep-navy lighting system.
  */
 function createWorldLighting(scene) {
-  const ambient = new THREE.AmbientLight(0x172c49, 1.05);
-  const dirLight = new THREE.DirectionalLight(0x477b9e, 1.1);
+  const ambient = new THREE.AmbientLight(0x181c24, 1.05);
+  const dirLight = new THREE.DirectionalLight(0x64748b, 1.0);
   dirLight.position.set(2, 4, 5);
 
-  const cyanKey = new THREE.PointLight(0x75d9dc, 18, 22, 1.8);
+  const cyanKey = new THREE.PointLight(0x5eead4, 16, 22, 1.8);
   cyanKey.position.set(3.2, 1.6, 2.2);
 
-  const violetFill = new THREE.PointLight(0xa89bea, 14, 22, 1.8);
+  const violetFill = new THREE.PointLight(0xbfff00, 10, 22, 1.8);
   violetFill.position.set(-3.4, -1.8, 1.4);
 
   scene.add(ambient, dirLight, cyanKey, violetFill);
@@ -322,10 +322,10 @@ export default function AboutWorldScene({ sectionRef, onStatusChange }) {
 
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(container.clientWidth, Math.max(container.clientHeight, 1), false);
-    renderer.setClearColor(0x080f20, 0);
+    renderer.setClearColor(0x080a0f, 0);
 
     const scene = new THREE.Scene();
-    const fog = new THREE.FogExp2(0x080f20, 0.072);
+    const fog = new THREE.FogExp2(0x080a0f, 0.072);
     scene.fog = fog;
 
     const camera = new THREE.PerspectiveCamera(

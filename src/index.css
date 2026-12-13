@@ -11,10 +11,11 @@
   --bg-card-solid: #111319;
   --bg-glass: rgba(12, 13, 17, 0.8);
 
-  /* Accent Tokens: Neon Lime + Metallic Chrome */
+  /* Accent Tokens: Neon Lime + Metallic Chrome + Restrained Teal */
   --accent-lime: #bfff00;
   --accent-lime-soft: #a6e300;
   --accent-lime-dim: rgba(191, 255, 0, 0.14);
+  --accent-teal: #5eead4;
   --accent-steel: #9ca3af;
   --accent-chrome: #d4d7df;
 

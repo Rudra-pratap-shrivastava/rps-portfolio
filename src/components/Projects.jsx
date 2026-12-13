@@ -1,18 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PROJECTS_DATA } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 import ProjectExhibit from './projects/ProjectExhibit';
 import './Projects.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Projects({ onNotify }) {
+  const { projects } = usePortfolio();
   const sectionRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const exhibitCount = PROJECTS_DATA.length;
+  const exhibitCount = projects.length;
   const formattedExhibitCount = String(exhibitCount).padStart(2, '0');
+  const projectsKey = useMemo(
+    () => projects.map((p) => `${p.id}:${p.title}:${p.status || ''}`).join('|'),
+    [projects]
+  );
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -181,17 +186,19 @@ export default function Projects({ onNotify }) {
       });
     }, sectionRef);
 
+    ScrollTrigger.refresh();
+
     return () => {
       ctx.revert();
       mm.revert();
     };
-  }, []);
+  }, [projectsKey]);
 
   const handleProjectLink = (e, type, url, title) => {
     if (!url) {
       e.preventDefault();
       onNotify(
-        `${type} link for "${title}" is currently a placeholder. Add the real URL in src/data/portfolioData.js when available.`
+        `${type} link for "${title}" is currently a placeholder. Update it via the Portfolio Content Manager or src/data/portfolioData.js.`
       );
     }
   };
@@ -239,7 +246,7 @@ export default function Projects({ onNotify }) {
 
         {/* Sticky Desktop Exhibition Index Bar */}
         <nav className="projects-index-bar" aria-label="Featured projects index">
-          {PROJECTS_DATA.map((project, index) => {
+          {projects.map((project, index) => {
             const isActive = index === activeIndex;
             return (
               <button
@@ -258,7 +265,7 @@ export default function Projects({ onNotify }) {
 
         {/* Editorial Exhibition Flow */}
         <div className="projects-exhibition">
-          {PROJECTS_DATA.map((project, index) => (
+          {projects.map((project, index) => (
             <ProjectExhibit
               key={project.id}
               project={project}

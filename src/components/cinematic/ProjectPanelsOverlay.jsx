@@ -1,30 +1,32 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { ArrowUpRight, ExternalLink, Github, Layers, Sparkles } from 'lucide-react';
 import Ev3VideoPlayer from '../Ev3VideoPlayer';
-import { CINEMATIC_PROJECTS, clamp01 } from './cinematicConfig';
+import { usePortfolio } from '../../context/PortfolioContext';
+import { clamp01 } from './cinematicConfig';
 
 /**
  * Floating 3D-perspective editorial project panels for Scene 05.
- * Consumes PROJECTS_DATA strictly read-only without modifying source records.
+ * Consumes dynamic portfolio projects cleanly (with fallback to baseline PROJECTS_DATA).
  */
 const ProjectPanelsOverlay = forwardRef(function ProjectPanelsOverlay(
   { activeIndex, onProjectLink, onSelectIndex },
   ref
 ) {
+  const { projects } = usePortfolio();
   const panelRefs = useRef([]);
   const [failedImages, setFailedImages] = useState({});
 
   // Direct DOM transform update driven by master ScrollTrigger (zero per-frame React re-renders)
   useImperativeHandle(ref, () => ({
-    updateScroll(panelProgress) {
-      const total = CINEMATIC_PROJECTS.length;
+    updateScroll(panelProgress, isLayerVisible = true) {
+      const total = projects.length;
       if (total === 0) return;
 
-      const spread = total - 1;
-      const centerPos = clamp01(panelProgress) * spread;
+      const spread = Math.max(1, total - 1);
+      const centerPos = clamp01(panelProgress) * (total - 1);
 
       panelRefs.current.forEach((el, idx) => {
-        if (!el) return;
+        if (!el || idx >= total) return;
         const offset = idx - centerPos;
         const absOff = Math.abs(offset);
 
@@ -36,19 +38,19 @@ const ProjectPanelsOverlay = forwardRef(function ProjectPanelsOverlay(
 
         el.style.transform = `translate3d(${translateX}%, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
         el.style.opacity = opacity.toFixed(3);
-        el.style.pointerEvents = absOff < 0.45 ? 'auto' : 'none';
+        el.style.pointerEvents = isLayerVisible && absOff < 0.45 ? 'auto' : 'none';
         el.style.zIndex = String(10 - Math.round(absOff * 3));
       });
     },
-  }));
+  }), [projects.length]);
 
-  const activeProject = CINEMATIC_PROJECTS[activeIndex] || CINEMATIC_PROJECTS[0];
+  const activeProject = projects[activeIndex] || projects[0];
 
   return (
     <div className="cinematic-panels-stage">
       {/* Horizontal 3D Perspective Track */}
       <div className="cinematic-panels-viewport">
-        {CINEMATIC_PROJECTS.map((project, idx) => {
+        {projects.map((project, idx) => {
           const hasVideo = Boolean(project.video);
           const isCurrent = idx === activeIndex;
           const imgFailed = Boolean(failedImages[project.id]);
@@ -106,7 +108,7 @@ const ProjectPanelsOverlay = forwardRef(function ProjectPanelsOverlay(
         <div className="cinematic-panel-hud">
           <div className="cinematic-panel-hud__left">
             <div className="cinematic-panel-dots" role="tablist" aria-label="Cinematic project selector">
-              {CINEMATIC_PROJECTS.map((proj, idx) => (
+              {projects.map((proj, idx) => (
                 <button
                   key={proj.id}
                   type="button"

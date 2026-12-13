@@ -1,15 +1,17 @@
 import { PERSONAL_INFO, PROJECTS_DATA } from '../../data/portfolioData';
 
 /**
- * Normalized master timeline milestones (0.00 -> 1.00)
- * Derived strictly from the 6-scene reference progression.
+ * Normalized master timeline milestones (0.00 -> 1.00).
+ * Scene 02 (Planet) exits cleanly BEFORE Scene 03 (Single Black Hole) enters
+ * so two dark spherical ringed objects never overlap on screen.
  */
 export const CINEMATIC_MILESTONES = {
-  SCENE_01_END: 0.16,
-  SCENE_02_START: 0.12,
-  SCENE_02_END: 0.28,
-  SCENE_03_START: 0.25,
-  SCENE_03_WARP_START: 0.34,
+  SCENE_01_END: 0.14,
+  SCENE_02_START: 0.11,
+  SCENE_02_END: 0.235,
+  SCENE_03_START: 0.235,
+  SCENE_03_PORTAL_START: 0.355,
+  SCENE_03_PORTAL_PEAK: 0.395,
   SCENE_03_END: 0.44,
   SCENE_04_START: 0.42,
   SCENE_04_END: 0.59,
@@ -32,7 +34,7 @@ export const CINEMATIC_COPY = {
 
   // Scene 01 -> 02 transition beat
   beatDream: {
-    tag: '01 // ORIGIN',
+    tag: '1) ORIGIN',
     lines: [
       'It started with writing my first lines of logic',
       'in C, C++, and Python.',
@@ -41,41 +43,41 @@ export const CINEMATIC_COPY = {
 
   // Scene 02 planet beat
   beatCuriosity: {
-    tag: '02 // CURIOSITY',
+    tag: '2) CURIOSITY',
     lines: [
       'Exploring Artificial Intelligence, Machine Learning,',
       'and Cybersecurity — one question at a time.',
     ],
   },
 
-  // Scene 03 black-hole / energy ring beat
+  // Scene 03 single black hole approach beat
   beatConnections: {
-    tag: '03 // CONNECTIONS',
+    tag: '3) GRAVITY & FOCUS',
     lines: [
-      'The more I build and study, the clearer',
-      'how every concept connects.',
+      'The deeper I study, the clearer every',
+      'algorithm and system connects.',
     ],
   },
 
-  // Scene 04 asteroid storytelling sequence (3 separate calm beats)
+  // Scene 04 new universe + asteroid storytelling sequence
   beatAsteroids: [
     {
       id: 'mindset-1',
-      tag: '04 // APPROACH',
+      tag: '4) NEW HORIZON',
       lines: [
         "I don't want to collect tools just to list them.",
         'I want to understand how systems actually work.',
       ],
       position: 'top-left',
-      start: 0.435,
-      end: 0.5,
+      start: 0.445,
+      end: 0.505,
     },
     {
       id: 'mindset-2',
       tag: '',
       lines: ["You don't need to know everything on day one."],
       position: 'bottom-center',
-      start: 0.505,
+      start: 0.508,
       end: 0.548,
     },
     {
@@ -83,14 +85,14 @@ export const CINEMATIC_COPY = {
       tag: '',
       lines: ['You just keep learning, debugging, and shipping.'],
       position: 'bottom-center',
-      start: 0.548,
-      end: 0.588,
+      start: 0.55,
+      end: 0.59,
     },
   ],
 
   // Scene 05 underwater transition into Projects
   beatProjectsIntro: {
-    tag: '05 // SELECTED WORK',
+    tag: '5) SELECTED WORK',
     lines: [
       'Ideas turn into craft through practical builds.',
       'Here are the systems and concepts I am working on.',

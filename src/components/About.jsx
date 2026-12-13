@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, Compass, Code2, Target } from 'lucide-react';
 import { ABOUT_CONTENT } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 import AboutWorldScene from './webgl/about/AboutWorldScene';
 import WebGLErrorBoundary from './WebGLErrorBoundary';
 import './About.css';
@@ -66,6 +67,7 @@ function AboutAtmosphericFallback() {
 }
 
 export default function About() {
+  const { learningGoals } = usePortfolio();
   const sectionRef = useRef(null);
   const [worldStatus, setWorldStatus] = useState('initializing');
 
@@ -191,7 +193,7 @@ export default function About() {
             <span>About Me</span>
           </div>
 
-          <p className="about-chapter-tag about-moment-reveal">01 // DIMENSION ENTRY</p>
+          <p className="about-chapter-tag about-moment-reveal">01 </p>
 
           <div className="about-enter-title" aria-hidden="true">
             {ENTER_WORDS.map((word, index) => (
@@ -212,7 +214,7 @@ export default function About() {
 
         {/* MOMENT 02 — A LITTLE ABOUT ME */}
         <div className="about-moment about-moment--intro">
-          <p className="about-chapter-tag about-moment-reveal">02 // A LITTLE ABOUT ME</p>
+          <p className="about-chapter-tag about-moment-reveal">{'02-> A LITTLE ABOUT ME'}</p>
 
           <div className="about-intro-aura" aria-hidden="true" />
           <article className="about-card about-panel about-moment-reveal">
@@ -232,7 +234,7 @@ export default function About() {
 
         {/* MOMENT 03 — WHAT DRIVES ME */}
         <div className="about-moment about-moment--drives">
-          <p className="about-chapter-tag about-moment-reveal">03 // WHAT DRIVES ME</p>
+          <p className="about-chapter-tag about-moment-reveal">{'03-> WHAT DRIVES ME'}</p>
 
           <div className="about-drives-grid">
             <article className="about-journey about-panel about-moment-reveal">
@@ -272,7 +274,7 @@ export default function About() {
 
         {/* MOMENT 04 — STILL EXPLORING */}
         <div className="about-moment about-moment--exploring">
-          <p className="about-chapter-tag about-moment-reveal">04 // STILL EXPLORING</p>
+          <p className="about-chapter-tag about-moment-reveal">{'04-> STILL EXPLORING'}</p>
 
           <div className="about-exploring-layout">
             <article className="about-goals-card about-panel about-moment-reveal">
@@ -281,9 +283,9 @@ export default function About() {
                 <h3>Current Learning Goals</h3>
               </div>
               <div className="about-pill-group">
-                {ABOUT_CONTENT.currentGoals.map((goal) => (
-                  <span key={goal} className="about-pill">
-                    {goal}
+                {learningGoals.map((goal) => (
+                  <span key={goal.dbId || goal.id || goal.title} className="about-pill" title={goal.description || undefined}>
+                    {goal.title}
                   </span>
                 ))}
               </div>

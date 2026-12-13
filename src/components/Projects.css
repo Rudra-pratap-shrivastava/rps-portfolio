@@ -205,6 +205,149 @@
   color: var(--text-secondary);
 }
 
+.exhibit-meta-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.exhibit-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.54rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.exhibit-status-pill--completed {
+  background: rgba(191, 255, 0, 0.12);
+  border: 1px solid rgba(191, 255, 0, 0.36);
+  color: var(--accent-lime);
+}
+
+.exhibit-status-pill--ongoing {
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.34);
+  color: #5eead4;
+}
+
+.exhibit-status-pill--upcoming {
+  background: rgba(212, 215, 223, 0.09);
+  border: 1px solid rgba(212, 215, 223, 0.28);
+  color: var(--text-secondary);
+}
+
+.exhibit-role {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--accent-lime);
+}
+
+.exhibit-detailed-desc {
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.exhibit-tech__item--tool {
+  border-style: dashed;
+}
+
+/* Structured Hardware vs Software Spec Cards */
+.exhibit-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.exhibit-spec-box {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(14, 16, 22, 0.82);
+  border: 1px solid rgba(212, 215, 223, 0.14);
+}
+
+.exhibit-spec-box__label,
+.exhibit-sublabel {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-lime);
+  margin-bottom: 0.5rem;
+}
+
+.exhibit-spec-box__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+}
+
+.exhibit-spec-box__list li {
+  position: relative;
+  padding-left: 0.85rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.exhibit-spec-box__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #5eead4;
+}
+
+.exhibit-challenges {
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(212, 215, 223, 0.1);
+}
+
+.exhibit-ext-refs {
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(212, 215, 223, 0.14);
+}
+
+.exhibit-ext-refs .exhibit-sublabel {
+  color: var(--text-muted);
+}
+
+.exhibit-ext-refs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.exhibit-ext-ref-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.36rem 0.7rem;
+  border-radius: var(--radius-full);
+  background: rgba(18, 20, 26, 0.72);
+  border: 1px solid rgba(212, 215, 223, 0.16);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.exhibit-ext-ref-link:hover {
+  border-color: #5eead4;
+  color: #5eead4;
+}
+
 .exhibit-category svg {
   color: var(--accent-lime);
 }
@@ -291,8 +434,7 @@
 
 .exhibit-media__video-frame {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 540px;
+  min-height: 460px;
 }
 
 .exhibit-media__fallback {
@@ -505,12 +647,16 @@
   }
 
   .exhibit-media__video-frame {
-    aspect-ratio: 16 / 10;
-    min-height: 260px;
+    min-height: 380px;
+    height: 440px;
   }
 }
 
 @media (max-width: 540px) {
+  .exhibit-specs-grid {
+    grid-template-columns: 1fr;
+  }
+
   .exhibit-actions {
     flex-direction: column;
   }
